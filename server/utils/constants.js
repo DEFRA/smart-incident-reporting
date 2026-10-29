@@ -307,6 +307,7 @@ for (const [key, value] of Object.entries(views)) {
 const redisKeys = {
   ...views,
   ...rarsConstants.redisKeys,
+  FLOOD_IMAGES_OR_VIDEO,
   SUBMISSION_TIMESTAMP,
   REFERER,
   COUNTER,
