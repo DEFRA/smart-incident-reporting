@@ -1,6 +1,7 @@
 import constants from '../../utils/constants.js'
 import { getErrorSummary, validateEmail } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
+import redirect from '../../utils/redirect.js'
 
 const imageQuestion = questionSets.FLOOD.questions.FLOOD_IMAGES_OR_VIDEO
 const yesPhotosAnswerId = imageQuestion.answers.yesPhotos.answerId
@@ -42,7 +43,7 @@ const handlers = {
       reporterEmail: email
     })
 
-    return h.redirect('/next-page') // TODO Replace '/next-page' with the actual next page URL in your flow
+    return h.redirect(redirect.REPORT_SENT) // TODO Replace '/next-page' with the actual next page URL in your flow
   }
 }
 
@@ -97,11 +98,3 @@ export default [
     handler: handlers.post
   }
 ]
-import constants from '../../utils/constants.js'
-const createContactDetails = {
-  method: 'GET',
-  path: constants.routes.FLOOD_CONTACT_DETAILS,
-  handler: (_request, h) => {
-    return h.view(constants.views.FLOOD_CONTACT_DETAILS)
-  }
-}

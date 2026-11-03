@@ -12,18 +12,26 @@ const handlers = {
 }
 
 const getContext = (photoUploadDetails) => {
+  const isFlood = photoUploadDetails?.isFlood === true
   let serviceDetails
 
   // TODO: we should get service details for other journeys too as they default to
   // Report an environmental problem on the report sent page
-  if (photoUploadDetails?.problem) {
+  if (isFlood) {
+    serviceDetails = {
+      serviceName: constants.serviceNames.FLOOD,
+      pageTitleServiceName: constants.serviceNames.FLOOD,
+      serviceUrl: process.env.REGISTER_START_ROUTES === 'true' ? '/' : constants.urls.GOV_UK_FLOOD
+    }
+  } else if (photoUploadDetails?.problem) {
     serviceDetails = getServiceDetails(photoUploadDetails.problem)
   }
 
   return {
     hideBackLink: true,
     photoUploadDetails,
-    problem: photoUploadDetails?.problem,
+    showBluePanel: !!(photoUploadDetails?.userAgreedForImages || (isFlood && photoUploadDetails?.userAgreedForVideos)),
+    problem: isFlood ? undefined : photoUploadDetails?.problem,
     ...serviceDetails
   }
 }
