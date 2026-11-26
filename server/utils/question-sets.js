@@ -1178,6 +1178,10 @@ const questionSets = {
         key: constants.redisKeys.RARS_SOURCE_DETAILS,
         text: 'Do you know the site or business responsible for the {problem}?',
         answers: {
+          siteFinderUsed: {
+            answerId: 3201,
+            text: 'Site finder used'
+          },
           siteName: {
             answerId: 3202,
             text: 'Name of person or site'
@@ -1193,6 +1197,26 @@ const questionSets = {
           sourcePostcode: {
             answerId: 3205,
             text: 'Postcode (if known)'
+          },
+          registrationNumber: {
+            answerId: 3206,
+            text: 'Registration number'
+          },
+          permitType: {
+            answerId: 3207,
+            text: 'Permit type'
+          },
+          distance: {
+            answerId: 3208,
+            text: 'Distance from the NGR'
+          },
+          primaryActivity: {
+            answerId: 3209,
+            text: 'Primary activity'
+          },
+          permitUrl: {
+            answerId: 3210,
+            text: 'Permit URL'
           }
         }
       },
@@ -1570,9 +1594,32 @@ const questionSets = {
       }
     }
   },
-  FLOOD: {
-    questionSetId: 0,
+  FLOODING: {
+    questionSetId: 1400,
     questions: {
+      FLOOD_RISK: {
+        questionId: 210,
+        key: constants.redisKeys.FLOOD_RISK,
+        text: 'What would you like to report?',
+        answers: {
+          now: {
+            answerId: 211,
+            text: 'Flooding happening now'
+          },
+          soon: {
+            answerId: 212,
+            text: 'Flooding that may happen soon'
+          },
+          recent: {
+            answerId: 213,
+            text: 'A flood that has happened recently'
+          },
+          iDontKnow: {
+            answerId: 214,
+            text: 'I don\'t know'
+          }
+        }
+      }
     }
   }
 }
