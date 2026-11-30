@@ -1623,7 +1623,7 @@ const questionSets = {
       FLOOD_SOURCE: {
         questionId: 500,
         key: constants.redisKeys.FLOOD_SOURCE,
-        text: 'Is the flooding from',
+        text: 'Where is/was the flood coming from?',
         answers: {
           brookStreamOrSpring: {
             answerId: 513,
@@ -1639,10 +1639,10 @@ const questionSets = {
           },
           riverDetails: {
             answerId: 509,
-            text: 'Give river details'
+            text: 'Give river details'  
           },
           publicDrainFloodedRoad: {
-            answerId: 505,
+            answerId: -1,
             text: 'Public drain or flooded road'
           },
           reservoirOrDam: {
@@ -1650,7 +1650,7 @@ const questionSets = {
             text: 'Reservoir or dam'
           },
           sewerBurstWaterMain: {
-            answerId: 515,
+            answerId: -2,
             text: 'Sewer or burstwater main'
           },
           sea: {
