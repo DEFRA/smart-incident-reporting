@@ -50,9 +50,9 @@ const getContext = (request, sites, redirect) => {
   const mapLocation = request.yar.get(constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION)
   const manualAddress = request.yar.get(constants.redisKeys.RARS_LOCATION_ADDRESS)
   const selectedAddress = request.yar.get(constants.redisKeys.RARS_CONFIRM_ADDRESS)?.selectedAddress
-  const postcode = manualAddress?.find(
+  const postcode = (manualAddress?.find(
     answer => answer.answerId === addressQuestion.answers.postcode.answerId
-  )?.otherDetails || selectedAddress?.[0]?.postcode
+  )?.otherDetails || selectedAddress?.[0]?.postcode)?.toUpperCase()
   const confirmedSite = request.yar.get(constants.redisKeys.RARS_CONFIRM_SITE)
   return {
     sites,
