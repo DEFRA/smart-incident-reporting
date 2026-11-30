@@ -1619,6 +1619,49 @@ const questionSets = {
             text: 'I don\'t know'
           }
         }
+      },
+      FLOOD_SOURCE: {
+        questionId: 500,
+        key: constants.redisKeys.FLOOD_SOURCE,
+        text: 'Is the flooding from',
+        answers: {
+          brookStreamOrSpring: {
+            answerId: 513,
+            text: 'A Brook, stream or spring'
+          },
+          canal: {
+            answerId: 504,
+            text: 'Canal'
+          },
+          river: {
+            answerId: 501,
+            text: 'River'
+          },
+          riverDetails: {
+            answerId: 509,
+            text: 'Give river details'
+          },
+          publicDrainFloodedRoad: {
+            answerId: 505,
+            text: 'Public drain or flooded road'
+          },
+          reservoirOrDam: {
+            answerId: 514,
+            text: 'Reservoir or dam'
+          },
+          sewerBurstWaterMain: {
+            answerId: 515,
+            text: 'Sewer or burstwater main'
+          },
+          sea: {
+            answerId: 503,
+            text: 'Sea'
+          },
+          unknown: {
+            answerId: 516,
+            text: 'Something else or you do not know'
+          }
+        }
       }
     }
   }
