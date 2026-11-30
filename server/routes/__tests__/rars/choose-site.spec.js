@@ -36,6 +36,17 @@ describe('RARS Choose Site Routes', () => {
         expect(response.payload).toContain(`href="${manualSite}"`)
       })
 
+      it('redirects to enter site details manually when the site finder API is down', async () => {
+        const response = await submitGetRequest(
+          { url },
+          null,
+          constants.statusCodes.REDIRECT,
+          { [constants.redisKeys.RARS_SITE_FINDER_API_DOWN]: true }
+        )
+
+        expect(response.headers.location).toBe(manualSite)
+      })
+
       it('displays the selected address postcode in capitals', async () => {
         const response = await submitGetRequest({ url }, 'Choose the site you want to report', constants.statusCodes.OK, {
           ...baseSession,

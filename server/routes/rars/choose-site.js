@@ -9,6 +9,10 @@ const createChooseSiteRoutes = ({ problem, route, redirect }) => {
 
   const handlers = {
     get: async (request, h) => {
+      if (request.yar.get(constants.redisKeys.RARS_SITE_FINDER_API_DOWN) === true) {
+        return h.redirect(redirect.manualSite)
+      }
+
       const sites = request.yar.get(constants.redisKeys.RARS_NEARBY_SITES) || []
       return h.view(constants.views.RARS_CHOOSE_SITE, {
         ...serviceDetails,
