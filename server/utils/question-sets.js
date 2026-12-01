@@ -1623,7 +1623,7 @@ const questionSets = {
       FLOOD_SOURCE: {
         questionId: 500,
         key: constants.redisKeys.FLOOD_SOURCE,
-        text: 'Where is/was the flood coming from?',
+        text: 'Where is the flooding from?',
         answers: {
           brookStreamOrSpring: {
             answerId: 513,

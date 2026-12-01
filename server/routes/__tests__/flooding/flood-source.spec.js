@@ -9,7 +9,7 @@ const floodRiskQuestion = questionSets.FLOODING.questions.FLOOD_RISK
 let sessionData
 const baseAnswer = {
   questionId: question.questionId,
-  questionAsked: 'Is the flooding from',
+  questionAsked: 'Where is the flooding from?',
   questionResponse: true
 }
 const sources = [
@@ -32,10 +32,10 @@ describe(url, () => {
 
   describe('GET', () => {
     it.each([
-      { answer: 'now', title: 'Is the flooding from' },
-      { answer: 'soon', title: 'Is the flooding from' },
-      { answer: 'recent', title: 'Was the flooding from' },
-      { answer: 'iDontKnow', title: 'Is the flooding from' }
+      { answer: 'now', title: 'Where is the flooding from?' },
+      { answer: 'soon', title: 'Where is the flooding from?' },
+      { answer: 'recent', title: 'Where was the flooding from?' },
+      { answer: 'iDontKnow', title: 'Where is the flooding from?' }
     ])('Should display "$title" after selecting $answer', async ({ answer, title }) => {
       const answerId = floodRiskQuestion.answers[answer].answerId
       const riskResponse = await submitPostRequest({
@@ -142,8 +142,8 @@ describe(url, () => {
       }, constants.statusCodes.REDIRECT, sessionData)
       expect(response.headers.location).toBe(constants.routes.FLOOD_LOCATION_OPTION)
       expect(response.request.yar.get(question.key)).toEqual([
-        { ...baseAnswer, questionAsked: 'Was the flooding from', answerId: question.answers.river.answerId },
-        { ...baseAnswer, questionAsked: 'Was the flooding from', answerId: question.answers.riverDetails.answerId, otherDetails: 'River Test' }
+        { ...baseAnswer, questionAsked: 'Where was the flooding from?', answerId: question.answers.river.answerId },
+        { ...baseAnswer, questionAsked: 'Where was the flooding from?', answerId: question.answers.riverDetails.answerId, otherDetails: 'River Test' }
       ])
     })
 
@@ -151,14 +151,14 @@ describe(url, () => {
       sessionData[floodRiskQuestion.key] = [{ answerId: floodRiskQuestion.answers.recent.answerId }]
       const savedAnswers = [{
         ...baseAnswer,
-        questionAsked: 'Was the flooding from',
+        questionAsked: 'Where was the flooding from?',
         answerId: question.answers.canal.answerId
       }]
       sessionData[question.key] = savedAnswers
       const response = await submitPostRequest({ url, payload: {} }, constants.statusCodes.OK, sessionData)
       const html = parse(response.payload)
-      expect(html.querySelector('h1').textContent).toContain('Was the flooding from')
-      expect(html.querySelector('title').textContent).toContain('Was the flooding from')
+      expect(html.querySelector('h1').textContent).toContain('Where was the flooding from?')
+      expect(html.querySelector('title').textContent).toContain('Where was the flooding from?')
       expect(html.querySelector('.govuk-error-summary')).not.toBeNull()
       expect(html.querySelector('input[checked]').getAttribute('value')).toBe(String(question.answers.canal.answerId))
       expect(response.request.yar.get(question.key)).toEqual(savedAnswers)
@@ -170,7 +170,7 @@ describe(url, () => {
         payload: answerId === undefined ? {} : { answerId }
       }, constants.statusCodes.OK, sessionData)
       const html = parse(response.payload)
-      expect(html.querySelector('h1').textContent).toContain('Is the flooding from')
+      expect(html.querySelector('h1').textContent).toContain('Where is the flooding from?')
       expect(html.querySelector('.govuk-error-summary').textContent).toContain(
         'Select where the flooding is from, or something else or you do not know'
       )
