@@ -1627,39 +1627,39 @@ const questionSets = {
         answers: {
           brookStreamOrSpring: {
             answerId: 513,
-            text: 'A Brook, stream or spring'
+            text: 'a brook, stream or spring'
           },
           canal: {
             answerId: 504,
-            text: 'Canal'
+            text: 'canal'
           },
           river: {
             answerId: 501,
-            text: 'River'
+            text: 'river'
           },
           riverDetails: {
             answerId: 509,
-            text: 'Give river details'
+            text: 'give river details'
           },
           publicDrainFloodedRoad: {
             answerId: -1,
-            text: 'Public drain or flooded road'
+            text: 'public drain or flooded road'
           },
           reservoirOrDam: {
             answerId: 514,
-            text: 'Reservoir or dam'
+            text: 'reservoir or dam'
           },
           sewerBurstWaterMain: {
             answerId: -2,
-            text: 'Sewer or burstwater main'
+            text: 'sewer or burstwater main'
           },
           sea: {
             answerId: 503,
-            text: 'Sea'
+            text: 'the sea'
           },
           unknown: {
             answerId: 516,
-            text: 'Something else or you do not know'
+            text: 'something else or you do not know'
           }
         }
       }
