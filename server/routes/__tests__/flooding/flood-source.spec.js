@@ -18,7 +18,7 @@ const sources = [
   { answer: 'river', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'publicDrainFloodedRoad', redirectTo: constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL, destinationTitle: 'CONTACT LOCAL COUNCIL' },
   { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
-  { answer: 'sewerBurstWaterMain', redirectTo: constants.routes.FLOOD_CONTACT_WATER_COMPANY, destinationTitle: 'CONTACT WATER COMPANY' },
+  { answer: 'sewerBurstWaterMain', redirectTo: constants.routes.FLOOD_CONTACT_WATER_COMPANY, destinationTitle: 'Contact your water company' },
   { answer: 'sea', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'unknown', redirectTo: constants.routes.FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL, destinationTitle: 'CONTACT EA OR LOCAL COUNCIL' }
 ]
