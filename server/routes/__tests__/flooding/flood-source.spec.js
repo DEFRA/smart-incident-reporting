@@ -16,7 +16,7 @@ const sources = [
   { answer: 'brookStreamOrSpring', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'canal', redirectTo: constants.routes.FLOOD_CONTACT_CANAL_AND_RIVER_TRUST, destinationTitle: 'CONTACT CANAL AND RIVER TRUST' },
   { answer: 'river', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
-  { answer: 'publicDrainFloodedRoad', redirectTo: constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL, destinationTitle: 'CONTACT LOCAL COUNCIL' },
+  { answer: 'publicDrainFloodedRoad', redirectTo: constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL, destinationTitle: 'Contact your local council' },
   { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'sewerBurstWaterMain', redirectTo: constants.routes.FLOOD_CONTACT_WATER_COMPANY, destinationTitle: 'CONTACT WATER COMPANY' },
   { answer: 'sea', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
