@@ -49,8 +49,9 @@ const createLocationDescriptionOptionalRoutes = ({ problem, route, redirect }) =
       request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, [])
       request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, false)
       if (easting && northing && point.every(Number.isFinite)) {
-        const { sites: nearbySites, apiDown } = await findSitesNearby(...point)
+        const { sites: nearbySites, allSites, apiDown } = await findSitesNearby(...point)
         request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, nearbySites)
+        request.yar.set(constants.redisKeys.RARS_ALL_NEARBY_SITES, allSites || [])
         request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, apiDown)
       }
 

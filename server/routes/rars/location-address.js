@@ -47,8 +47,9 @@ const createLocationAddressRoutes = ({ problem, route, redirect }) => {
       if (addressPoint) {
         const point = [Number(addressPoint.X_COORDINATE), Number(addressPoint.Y_COORDINATE)]
         if (point.every(Number.isFinite)) {
-          const { sites: nearbySites, apiDown } = await findSitesNearby(...point)
+          const { sites: nearbySites, allSites, apiDown } = await findSitesNearby(...point)
           request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, nearbySites)
+          request.yar.set(constants.redisKeys.RARS_ALL_NEARBY_SITES, allSites || [])
           request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, apiDown)
         }
       }
