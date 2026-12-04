@@ -39,14 +39,6 @@ const isMobilePlant = siteAddress => /mobile plant/i.test(siteAddress?.street_ad
 // installations carry an EPR/ prefix on the permit reference that the waste register omits
 const normaliseRegistration = registrationNumber => (registrationNumber || '').toUpperCase().replace(/^EPR\//, '')
 
-// installation addresses can repeat a line or end with the permit reference
-const tidyAddress = address => {
-  const parts = address.split(',').map(part => part.replace(/\s*-\s*EPR\/\w+$/i, '').trim())
-  return parts
-    .filter((part, index) => part && part.toLowerCase() !== parts[index - 1]?.toLowerCase())
-    .join(', ')
-}
-
 const getNgr = ({ easting, northing } = {}) => (easting && northing ? `${easting}|${northing}` : undefined)
 
 // Installations are always shown. A waste record is hidden when it is the same permit as, or at the same
@@ -69,7 +61,7 @@ const refineSites = entries => {
     })
   return [...installations, ...waste]
     .toSorted((a, b) => a.site.distance - b.site.distance)
-    .map(({ site }) => ({ ...site, address: tidyAddress(site.address) }))
+    .map(({ site }) => site)
 }
 
 const findSitesNearby = async (easting, northing) => {

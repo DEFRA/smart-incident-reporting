@@ -136,18 +136,5 @@ describe('findSitesNearby', () => {
       const { sites } = await findSitesNearby(1, 2)
       expect(sites.map(site => site.id)).toEqual(['w2', 'w3'])
     })
-
-    it('tidies repeated address lines and permit suffixes', async () => {
-      getJson
-        .mockResolvedValueOnce({
-          items: [
-            item('i1', 'Southern Water', 'EPR/NP3698HN', 100, 'Works, Works, Landfill Site - EPR/XP3434HX, Sturry Road, CT2 0AA')
-          ]
-        })
-        .mockResolvedValueOnce({ items: [] })
-      const { sites, allSites } = await findSitesNearby(1, 2)
-      expect(sites[0].address).toBe('Works, Landfill Site, Sturry Road, CT2 0AA')
-      expect(allSites[0].address).toBe('Works, Works, Landfill Site - EPR/XP3434HX, Sturry Road, CT2 0AA')
-    })
   })
 })
