@@ -162,6 +162,9 @@ const FLOOD_CONTACT_LOCAL_COUNCIL = 'flooding/contact-local-council'
 const FLOOD_CONTACT_WATER_COMPANY = 'flooding/contact-water-company'
 const FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL = 'flooding/contact-ea-or-local-council'
 const FLOOD_LOCATION_OPTION = 'flooding/location-option'
+const FLOOD_CONTACT_DETAILS = 'flooding/contact-details'
+// Session only, the flood images or video page has not been built yet
+const FLOOD_IMAGES_OR_VIDEO = 'flooding/images-or-video'
 
 // Testing helper pages
 const TEST_MEDIA_UPLOAD_SUBMIT = 'test-media-upload-submit'
@@ -301,6 +304,7 @@ const views = {
   FLOOD_CONTACT_LOCAL_COUNCIL,
   FLOOD_CONTACT_WATER_COMPANY,
   FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL,
+  FLOOD_CONTACT_DETAILS,
   FLOOD_LOCATION_OPTION
 }
 
@@ -315,6 +319,7 @@ for (const [key, value] of Object.entries(views)) {
 const redisKeys = {
   ...views,
   ...rarsConstants.redisKeys,
+  FLOOD_IMAGES_OR_VIDEO,
   SUBMISSION_TIMESTAMP,
   REFERER,
   COUNTER,
