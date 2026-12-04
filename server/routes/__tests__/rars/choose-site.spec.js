@@ -36,6 +36,28 @@ describe('RARS Choose Site Routes', () => {
         expect(response.payload).toContain(`href="${manualSite}"`)
       })
 
+      it('redirects to enter site details manually when the site finder API is down', async () => {
+        const response = await submitGetRequest(
+          { url },
+          null,
+          constants.statusCodes.REDIRECT,
+          { [constants.redisKeys.RARS_SITE_FINDER_API_DOWN]: true }
+        )
+
+        expect(response.headers.location).toBe(manualSite)
+      })
+
+      it('displays the selected address postcode in capitals', async () => {
+        const response = await submitGetRequest({ url }, 'Choose the site you want to report', constants.statusCodes.OK, {
+          ...baseSession,
+          [constants.redisKeys.RARS_CONFIRM_ADDRESS]: {
+            selectedAddress: [{ postcode: 'te1 0st', address: 'Test House, Testtown, te1 0st', x: 365739, y: 343015 }]
+          }
+        })
+
+        expect(response.payload).toContain('<b>2</b> addresses found within <b>3 kilometres</b> of <b>TE1 0ST</b>.')
+      })
+
       it('handles missing nearby sites in session (uses empty array fallback)', async () => {
         const sessionWithoutSites = {
           [constants.redisKeys.RARS_CONFIRM_ADDRESS]: {
@@ -64,13 +86,24 @@ describe('RARS Choose Site Routes', () => {
           },
           [constants.redisKeys.RARS_LOCATION_ADDRESS]: [{
             answerId: addressQuestion.answers.postcode.answerId,
-            otherDetails: 'NE23 3AS'
+            otherDetails: 'ne23 3as'
           }],
           [constants.redisKeys.RARS_NEARBY_SITES]: sites
         })
 
         expect(response.payload).toContain('<b>2</b> addresses found within <b>3 kilometres</b> of <b>NE23 3AS</b>.')
         expect(response.payload).toContain(`href="${manualSite}"`)
+      })
+
+      it.each([[[]], [sites]])('shows location provided for a map search', async (nearbySites) => {
+        const response = await submitGetRequest({ url }, 'Choose the site you want to report', constants.statusCodes.OK, {
+          ...baseSession,
+          [constants.redisKeys.RARS_NEARBY_SITES]: nearbySites,
+          [constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION]: true
+        })
+
+        expect(response.payload).toContain('of location provided.')
+        expect(response.payload).not.toContain('of <b>TE1 0ST</b>.')
       })
 
       it('shows empty results and navigation when there are no nearby sites', async () => {
