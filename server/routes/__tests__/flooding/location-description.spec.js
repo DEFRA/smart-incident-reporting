@@ -1,9 +1,9 @@
-import routes from '../../flood/location-description.js'
+import routes from '../../flooding/location-description.js'
 import { questionSets } from '../../../utils/question-sets.js'
 import constants from '../../../utils/constants.js'
 
 const url = constants.routes.FLOOD_LOCATION_DESCRIPTION
-const question = questionSets.FLOOD.questions.FLOOD_LOCATION_DESCRIPTION
+const question = questionSets.FLOODING.questions.FLOOD_LOCATION_DESCRIPTION
 const baseAnswer = {
   questionId: question.questionId,
   questionAsked: question.text,
@@ -50,7 +50,7 @@ describe(url, () => {
         ...baseAnswer,
         otherDetails: locationDescription
       }])
-      expect(toolkit.redirect).toHaveBeenCalledWith('/next-route')
+      expect(toolkit.redirect).toHaveBeenCalledWith('when')
       expect(toolkit.view).not.toHaveBeenCalled()
       expect(response).toEqual('redirect response')
     })
@@ -105,7 +105,7 @@ describe(url, () => {
         ...baseAnswer,
         otherDetails: locationDescription
       }])
-      expect(toolkit.redirect).toHaveBeenCalledWith('/next-route')
+      expect(toolkit.redirect).toHaveBeenCalledWith('when')
       expect(toolkit.view).not.toHaveBeenCalled()
       expect(response).toEqual('redirect response')
     })

@@ -3,7 +3,7 @@ import { getErrorSummary } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
 import { maxLength } from '../../utils/validation.js'
 
-const question = questionSets.FLOOD.questions.FLOOD_LOCATION_DESCRIPTION
+const question = questionSets.FLOODING.questions.FLOOD_LOCATION_DESCRIPTION
 
 const baseAnswer = {
   questionId: question.questionId,
@@ -31,7 +31,7 @@ const handlers = {
 
     _request.yar.set(constants.redisKeys.FLOOD_LOCATION_DESCRIPTION, buildAnswer(locationDescription))
 
-    return h.redirect('/next-route') // Replace '/next-route' with the actual next route in your application
+    return h.redirect('when') // Replace '/next-route' with the actual next route in your application
   }
 }
 
