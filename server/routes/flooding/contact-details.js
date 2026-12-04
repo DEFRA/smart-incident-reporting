@@ -2,7 +2,7 @@ import constants from '../../utils/constants.js'
 import { getErrorSummary, validateEmail } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
 
-const imageQuestion = questionSets.FLOOD.questions.FLOOD_IMAGES_OR_VIDEO
+const imageQuestion = questionSets.FLOODING.questions.FLOOD_IMAGES_OR_VIDEO
 const yesPhotosAnswerId = imageQuestion.answers.yesPhotos.answerId
 const yesVideoAnswerId = imageQuestion.answers.yesVideo.answerId
 
