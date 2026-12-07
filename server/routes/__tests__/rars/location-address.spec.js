@@ -162,6 +162,18 @@ describe('RARS Location Address Routes', () => {
         expect(response.headers.location).toEqual(redirect)
       })
 
+      it('uses the first postcode point when several addresses do not match the manual address', async () => {
+        const dpa = (address, x, y) => ({ DPA: { ADDRESS: address, POSTCODE: 'TE1 0ST', X_COORDINATE: x, Y_COORDINATE: y } })
+        findByPostcode.mockResolvedValueOnce({
+          payload: { results: [dpa('FIRST LTD, TEST ROAD, TESTVILLE, TE1 0ST', 111, 222), dpa('SECOND LTD, TEST ROAD, TESTVILLE, TE1 0ST', 333, 444)] }
+        })
+        findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: false })
+
+        await submitPostRequest({ url, payload: { ...payload, addressLine1: 'Not in the list', postcode: 'TE1 0ST' } })
+
+        expect(findSitesNearby).toHaveBeenCalledWith(111, 222)
+      })
+
       it('redirects to choose site with no nearby results when address lookup has no match', async () => {
         const response = await submitPostRequest({ url, payload })
 

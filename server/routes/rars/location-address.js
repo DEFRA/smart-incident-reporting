@@ -75,10 +75,11 @@ const findAddressPoint = (payload, results) => {
     .filter(address => address && normalize(address.POSTCODE) === postcode)
   const candidates = postcodeAddresses.filter(address => normalize(address.ADDRESS).includes(addressLine1))
 
+  // an unmatched manual address still falls back to the postcode, as the search radius is 3km
   return candidates.find(address => {
     const fullAddress = normalize(address.ADDRESS)
     return (!addressLine2 || fullAddress.includes(addressLine2)) && (!townOrCity || fullAddress.includes(townOrCity))
-  }) || candidates[0] || (postcodeAddresses.length === 1 ? postcodeAddresses[0] : undefined)
+  }) || candidates[0] || postcodeAddresses[0]
 }
 
 const validatePayload = payload => {
