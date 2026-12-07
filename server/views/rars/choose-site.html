@@ -50,34 +50,4 @@
   </div>
 </div>
 
-{# spike only: read-only comparison with the list shown before duplicate refinement #}
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-full">
-    <h2 class="govuk-heading-m">Current site list (comparison only)</h2>
-    <p class="govuk-body"><b>{{ allSites.length }}</b> sites before refinement.</p>
-    {% if allSites.length > 0 %}
-    <table class="govuk-table">
-      <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-          <th scope="col" class="govuk-table__header">Name</th>
-          <th scope="col" class="govuk-table__header">Address</th>
-          <th scope="col" class="govuk-table__header">Registration number</th>
-          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Distance (km)</th>
-        </tr>
-      </thead>
-      <tbody class="govuk-table__body">
-        {% for site in allSites %}
-        <tr class="govuk-table__row">
-          <td class="govuk-table__cell">{{ site.name }}</td>
-          <td class="govuk-table__cell">{{ site.address }}</td>
-          <td class="govuk-table__cell">{{ site.registrationNumber }}</td>
-          <td class="govuk-table__cell govuk-table__cell--numeric">{% if site.distance !== undefined and site.distance !== null %}{{ site.distance.toFixed(2) }}{% endif %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% endif %}
-  </div>
-</div>
-
 {% endblock %}

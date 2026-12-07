@@ -55,7 +55,6 @@ const getContext = (request, sites, redirect) => {
   const confirmedSite = request.yar.get(constants.redisKeys.RARS_CONFIRM_SITE)
   return {
     sites,
-    allSites: request.yar.get(constants.redisKeys.RARS_ALL_NEARBY_SITES) || [],
     resultlength: sites.length,
     postcode,
     answer: sites.findIndex(site => site.id === confirmedSite?.selectedSite.id),

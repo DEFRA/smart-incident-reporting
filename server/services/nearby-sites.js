@@ -46,10 +46,14 @@ const getNgr = ({ easting, northing } = {}) => (easting && northing ? `${easting
 const refineSites = entries => {
   const installations = entries.filter(entry => entry.register === INSTALLATIONS)
   const registrations = new Set(installations.map(entry => entry.registration))
+  const identities = new Set(installations.map(entry => entry.identity))
   const ngrs = new Set(installations.map(entry => entry.ngr).filter(Boolean))
   const seenNgrs = new Set()
   const waste = entries
-    .filter(entry => entry.register === WASTE && !(entry.registration && registrations.has(entry.registration)) && !ngrs.has(entry.ngr))
+    .filter(entry => entry.register === WASTE &&
+      !(entry.registration && registrations.has(entry.registration)) &&
+      !identities.has(entry.identity) &&
+      !ngrs.has(entry.ngr))
     .toSorted((a, b) => a.site.distance - b.site.distance || a.registration.localeCompare(b.registration))
     .filter(entry => {
       if (!entry.ngr) {
@@ -82,11 +86,14 @@ const findSitesNearby = async (easting, northing) => {
       const siteAddress = item.site?.siteAddress
       const name = item.holder?.name || siteAddress?.organization_name
       const address = siteAddress?.address || ''
-      const key = `${name}|${address}`
+      const identity = `${name}|${address}`
+      // the register is part of the key so a waste record can never replace the installation with the same name and address
+      const key = `${register}|${identity}`
       if (name && !isMobilePlant(siteAddress) && !sites.has(key)) {
         // registration numbers are not unique across registers, so use the item URI
         sites.set(key, {
           register,
+          identity,
           registration: normaliseRegistration(item.registrationNumber),
           ngr: getNgr(item.site?.location),
           site: {
@@ -103,8 +110,7 @@ const findSitesNearby = async (easting, northing) => {
         })
       }
     })
-  const entries = [...sites.values()]
-  return { sites: refineSites(entries), allSites: entries.map(({ site }) => site), apiDown }
+  return { sites: refineSites([...sites.values()]), apiDown }
 }
 
 export {

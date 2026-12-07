@@ -41,11 +41,8 @@ describe('findSitesNearby', () => {
           { '@id': 'u4', distance: 1.5, holder: { name: 'Near Site' }, site: { siteAddress: { address: '2 Low Road' } } }
         ]
       })
-    const result = await findSitesNearby(1, 2)
-    expect(result.allSites).toEqual(result.sites)
-    expect(result).toEqual({
+    expect(await findSitesNearby(1, 2)).toEqual({
       apiDown: false,
-      allSites: expect.any(Array),
       sites: [
         { id: 'u2', name: 'Near Site', address: '2 Low Road', streetAddress: '2 Low Road', town: '', postcode: '', registrationNumber: '', primaryActivity: '', distance: 0.1 },
         { id: 'u3', name: 'Org Only', address: '', streetAddress: '', town: '', postcode: '', registrationNumber: '', primaryActivity: '', distance: 1.2 },
@@ -83,14 +80,13 @@ describe('findSitesNearby', () => {
       .mockResolvedValueOnce({ items: [{ '@id': 'u1', distance: 1, holder: { name: 'Site' } }] })
     expect(await findSitesNearby(1, 2)).toEqual({
       apiDown: true,
-      allSites: expect.any(Array),
       sites: [{ id: 'u1', name: 'Site', address: '', streetAddress: '', town: '', postcode: '', registrationNumber: '', primaryActivity: '', distance: 1 }]
     })
   })
 
   it('returns an empty list when all api calls fail', async () => {
     getJson.mockRejectedValue(new Error('boom'))
-    expect(await findSitesNearby(1, 2)).toEqual({ sites: [], allSites: [], apiDown: true })
+    expect(await findSitesNearby(1, 2)).toEqual({ sites: [], apiDown: true })
   })
 
   describe('refining installations and waste', () => {
@@ -118,9 +114,16 @@ describe('findSitesNearby', () => {
             item('w3', 'Other Installation', 'NP3698HN', 999, 'Elsewhere')
           ]
         })
-      const { sites, allSites } = await findSitesNearby(1, 2)
+      const { sites } = await findSitesNearby(1, 2)
       expect(sites.map(site => site.id)).toEqual(['i1', 'i2', 'i3'])
-      expect(allSites).toHaveLength(6)
+    })
+
+    it('keeps the installation when a waste record has the same name and address but is nearer', async () => {
+      getJson
+        .mockResolvedValueOnce({ items: [item('i1', 'Same Holder', 'EPR/AB1234CD', 100, 'Same address', 2)] })
+        .mockResolvedValueOnce({ items: [item('w1', 'Same Holder', 'ZZ9999ZZ', 500, 'Same address', 1)] })
+      const { sites } = await findSitesNearby(1, 2)
+      expect(sites.map(site => site.id)).toEqual(['i1'])
     })
 
     it('shows the first waste record per grid reference and keeps waste at different references', async () => {

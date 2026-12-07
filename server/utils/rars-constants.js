@@ -87,7 +87,6 @@ const views = {
 const redisKeys = {
   ...views,
   RARS_NEARBY_SITES: 'rars/nearby-sites',
-  RARS_ALL_NEARBY_SITES: 'rars/all-nearby-sites',
   RARS_SITE_FINDER_API_DOWN: 'rars/site-finder-api-down'
 }
 
