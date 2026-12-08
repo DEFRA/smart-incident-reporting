@@ -64,6 +64,7 @@ const refineSites = entries => {
       return isNew
     })
   return [...installations, ...waste]
+    .filter(entry => entry.ngr)
     .toSorted((a, b) => a.site.distance - b.site.distance)
     .map(({ site }) => site)
 }
