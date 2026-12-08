@@ -1597,6 +1597,7 @@ const questionSets = {
   FLOODING: {
     questionSetId: 1400,
     questions: {
+      FLOOD_IMAGES_OR_VIDEO: createImagesOrVideoQuestion(constants.redisKeys.FLOOD_IMAGES_OR_VIDEO),
       FLOOD_RISK: {
         questionId: 210,
         key: constants.redisKeys.FLOOD_RISK,
