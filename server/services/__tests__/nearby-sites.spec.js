@@ -5,6 +5,80 @@ jest.mock('../../utils/util.js', () => ({
   getJson: jest.fn()
 }))
 
+describe('getNgr', () => {
+  it('excludes sites when easting is missing', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { location: { northing: 456 }, siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+
+  it('excludes sites when northing is missing', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { location: { easting: 123 }, siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+
+  it('excludes sites when easting is zero', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { location: { easting: 0, northing: 456 }, siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+
+  it('excludes sites when northing is zero', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { location: { easting: 123, northing: 0 }, siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+
+  it('excludes sites when both easting and northing are missing', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { location: {}, siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+
+  it('excludes sites when location object is undefined', async () => {
+    getJson
+      .mockResolvedValueOnce({
+        items: [
+          { '@id': 'u1', distance: 1, holder: { name: 'Site' }, site: { siteAddress: { address: 'Test' } } }
+        ]
+      })
+      .mockResolvedValueOnce({ items: [] })
+    const { sites } = await findSitesNearby(1, 2)
+    expect(sites).toHaveLength(0)
+  })
+})
+
 describe('findSitesNearby', () => {
   afterEach(() => jest.resetAllMocks())
 
