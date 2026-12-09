@@ -3,7 +3,7 @@ import { questionSets } from '../../../utils/question-sets.js'
 import constants from '../../../utils/constants.js'
 
 const url = constants.routes.FLOOD_IMAGES_OR_VIDEO
-const question = questionSets.FLOOD.questions.FLOOD_IMAGES_OR_VIDEO
+const question = questionSets.FLOODING.questions.FLOOD_IMAGES_OR_VIDEO
 const yesPhotosAnswerId = question.answers.yesPhotos.answerId
 const noPhotosAnswerId = question.answers.noPhotos.answerId
 const yesVideoAnswerId = question.answers.yesVideo.answerId

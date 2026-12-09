@@ -5,7 +5,7 @@ const url = constants.routes.FLOOD_CONTACT_DETAILS
 const phoneError = 'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
 const emailFormatError = 'Enter an email address in the correct format, like name@example.com'
 const emailRequiredError = 'Enter an email address'
-const imagesQuestion = questionSets.FLOOD.questions.FLOOD_IMAGES_OR_VIDEO
+const imagesQuestion = questionSets.FLOODING.questions.FLOOD_IMAGES_OR_VIDEO
 
 const sessionData = {
   'flood/contact-details': {

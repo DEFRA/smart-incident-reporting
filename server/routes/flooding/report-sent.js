@@ -3,7 +3,7 @@ import { getServiceDetails } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
 
 const mediaUploadBaseUrl = '/media/upload-photo'
-const imagesQuestion = questionSets.FLOOD.questions.FL_IMAGES_OR_VIDEO
+const imagesQuestion = questionSets.FLOODING.questions.FLOOD_IMAGES_OR_VIDEO
 
   const handlers = {
     get: async (request, h) => {
@@ -51,7 +51,6 @@ const imagesQuestion = questionSets.FLOOD.questions.FL_IMAGES_OR_VIDEO
   return [
     { method: 'GET', path: route, handler: handlers.get }
   ]
-}
 
 const _getContext = (photoUploadDetails) => {
   return {
@@ -61,3 +60,9 @@ const _getContext = (photoUploadDetails) => {
 }
 
 export default createReportSentRoutes
+
+function createReportSentRoutes() {
+  return [
+    { method: 'GET', path: route, handler: handlers.get }
+  ]
+}
