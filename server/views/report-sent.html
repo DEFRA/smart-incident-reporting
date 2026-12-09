@@ -10,7 +10,7 @@
 
     {{ govukPanel({
       titleText: "Thank you",
-      classes: 'govuk-panel--blue' if photoUploadDetails.userAgreedForImages else '',
+      classes: 'govuk-panel--blue' if showBluePanel else '',
       html: "<p class='govuk-body-l govuk-!-margin-bottom-0' style='color: white;'>We have received your report.</p>"
     }) }}     
 
