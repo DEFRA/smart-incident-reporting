@@ -1,10 +1,9 @@
 import { getJson } from '../utils/util.js'
 
 const PUBLIC_REGISTER_URL = 'https://environment.data.gov.uk/public-register'
-const REGISTERS = [
-  'industrial-installations',
-  'waste-operations'
-]
+const INSTALLATIONS = 'industrial-installations'
+const WASTE = 'waste-operations'
+const REGISTERS = [INSTALLATIONS, WASTE]
 const SEARCH_RADIUS_KM = 3
 const MAX_RESULTS = 2000
 
@@ -37,6 +36,39 @@ const getPrimaryActivity = activity => [activity ?? []].flat()
 // mobile plant permits have no fixed site address
 const isMobilePlant = siteAddress => /mobile plant/i.test(siteAddress?.street_address || '')
 
+// installations carry an EPR/ prefix on the permit reference that the waste register omits
+const normaliseRegistration = registrationNumber => (registrationNumber || '').toUpperCase().replace(/^EPR\//, '')
+
+const getNgr = ({ easting, northing } = {}) => (easting && northing ? `${easting}|${northing}` : undefined)
+
+// Installations are always shown. A waste record is hidden when it is the same permit as, or at the same
+// grid reference as, an installation. Remaining waste records at one grid reference are shown once.
+const refineSites = entries => {
+  const installations = entries.filter(entry => entry.register === INSTALLATIONS)
+  const registrations = new Set(installations.map(entry => entry.registration))
+  const identities = new Set(installations.map(entry => entry.identity))
+  const ngrs = new Set(installations.map(entry => entry.ngr).filter(Boolean))
+  const seenNgrs = new Set()
+  const waste = entries
+    .filter(entry => entry.register === WASTE &&
+      !(entry.registration && registrations.has(entry.registration)) &&
+      !identities.has(entry.identity) &&
+      !ngrs.has(entry.ngr))
+    .toSorted((a, b) => a.site.distance - b.site.distance || a.registration.localeCompare(b.registration))
+    .filter(entry => {
+      if (!entry.ngr) {
+        return true
+      }
+      const isNew = !seenNgrs.has(entry.ngr)
+      seenNgrs.add(entry.ngr)
+      return isNew
+    })
+  return [...installations, ...waste]
+    .filter(entry => entry.ngr)
+    .toSorted((a, b) => a.site.distance - b.site.distance)
+    .map(({ site }) => site)
+}
+
 const findSitesNearby = async (easting, northing) => {
   const query = new URLSearchParams({
     easting: Math.round(easting),
@@ -45,33 +77,41 @@ const findSitesNearby = async (easting, northing) => {
     _limit: MAX_RESULTS
   })
   const results = await Promise.all(REGISTERS.map(register => searchRegister(register, query)))
-  const items = results.flatMap(result => result.items)
+  const items = results.flatMap((result, index) => result.items.map(item => ({ item, register: REGISTERS[index] })))
   const apiDown = results.some(result => result.failed)
 
   const sites = new Map()
   items
-    .toSorted((a, b) => a.distance - b.distance)
-    .forEach(item => {
+    .toSorted((a, b) => a.item.distance - b.item.distance)
+    .forEach(({ item, register }) => {
       const siteAddress = item.site?.siteAddress
       const name = item.holder?.name || siteAddress?.organization_name
       const address = siteAddress?.address || ''
-      const key = `${name}|${address}`
+      const identity = `${name}|${address}`
+      // the register is part of the key so a waste record can never replace the installation with the same name and address
+      const key = `${register}|${identity}`
       if (name && !isMobilePlant(siteAddress) && !sites.has(key)) {
         // registration numbers are not unique across registers, so use the item URI
         sites.set(key, {
-          id: item['@id'],
-          name,
-          address,
-          streetAddress: siteAddress?.street_address || '',
-          town: getTown(siteAddress),
-          postcode: siteAddress?.postcode || '',
-          registrationNumber: item.registrationNumber || '',
-          primaryActivity: getPrimaryActivity(item.activity),
-          distance: item.distance
+          register,
+          identity,
+          registration: normaliseRegistration(item.registrationNumber),
+          ngr: getNgr(item.site?.location),
+          site: {
+            id: item['@id'],
+            name,
+            address,
+            streetAddress: siteAddress?.street_address || '',
+            town: getTown(siteAddress),
+            postcode: siteAddress?.postcode || '',
+            registrationNumber: item.registrationNumber || '',
+            primaryActivity: getPrimaryActivity(item.activity),
+            distance: item.distance
+          }
         })
       }
     })
-  return { sites: [...sites.values()], apiDown }
+  return { sites: refineSites([...sites.values()]), apiDown }
 }
 
 export {
