@@ -9,6 +9,10 @@ const createChooseSiteRoutes = ({ problem, route, redirect }) => {
 
   const handlers = {
     get: async (request, h) => {
+      if (request.yar.get(constants.redisKeys.RARS_SITE_FINDER_API_DOWN) === true) {
+        return h.redirect(redirect.manualSite)
+      }
+
       const sites = request.yar.get(constants.redisKeys.RARS_NEARBY_SITES) || []
       return h.view(constants.views.RARS_CHOOSE_SITE, {
         ...serviceDetails,
@@ -47,16 +51,18 @@ const createChooseSiteRoutes = ({ problem, route, redirect }) => {
 }
 
 const getContext = (request, sites, redirect) => {
+  const mapLocation = request.yar.get(constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION)
   const manualAddress = request.yar.get(constants.redisKeys.RARS_LOCATION_ADDRESS)
   const selectedAddress = request.yar.get(constants.redisKeys.RARS_CONFIRM_ADDRESS)?.selectedAddress
-  const postcode = manualAddress?.find(
+  const postcode = (manualAddress?.find(
     answer => answer.answerId === addressQuestion.answers.postcode.answerId
-  )?.otherDetails || selectedAddress?.[0]?.postcode
+  )?.otherDetails || selectedAddress?.[0]?.postcode)?.toUpperCase()
   const confirmedSite = request.yar.get(constants.redisKeys.RARS_CONFIRM_SITE)
   return {
     sites,
     resultlength: sites.length,
     postcode,
+    mapLocation,
     answer: sites.findIndex(site => site.id === confirmedSite?.selectedSite.id),
     manualSite: redirect.manualSite
   }
