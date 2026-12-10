@@ -6,6 +6,7 @@ import { questionSets } from '../../../utils/question-sets.js'
 const url = constants.routes.FLOOD_SOURCE
 const question = questionSets.FLOODING.questions.FLOOD_SOURCE
 const floodRiskQuestion = questionSets.FLOODING.questions.FLOOD_RISK
+const locationOptionTitle = questionSets.FLOODING.questions.FLOOD_LOCATION_OPTION.text.replace('?', '')
 let sessionData
 const baseAnswer = {
   questionId: question.questionId,
@@ -13,13 +14,13 @@ const baseAnswer = {
   questionResponse: true
 }
 const sources = [
-  { answer: 'brookStreamOrSpring', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
+  { answer: 'brookStreamOrSpring', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: locationOptionTitle },
   { answer: 'canal', redirectTo: constants.routes.FLOOD_CONTACT_CANAL_AND_RIVER_TRUST, destinationTitle: 'CONTACT CANAL AND RIVER TRUST' },
-  { answer: 'river', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
+  { answer: 'river', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: locationOptionTitle },
   { answer: 'publicDrainFloodedRoad', redirectTo: constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL, destinationTitle: 'CONTACT LOCAL COUNCIL' },
-  { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
+  { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: locationOptionTitle },
   { answer: 'sewerBurstWaterMain', redirectTo: constants.routes.FLOOD_CONTACT_WATER_COMPANY, destinationTitle: 'CONTACT WATER COMPANY' },
-  { answer: 'sea', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
+  { answer: 'sea', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: locationOptionTitle },
   { answer: 'unknown', redirectTo: constants.routes.FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL, destinationTitle: 'CONTACT EA OR LOCAL COUNCIL' }
 ]
 
