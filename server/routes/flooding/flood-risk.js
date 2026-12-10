@@ -2,7 +2,7 @@ import constants from '../../utils/constants.js'
 import { getErrorSummary } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
 
-const question = questionSets.FLOOD.questions.FLOOD_LOCATION_OPTION
+const question = questionSets.FLOODING.questions.FLOOD_RISK
 
 const baseAnswer = {
   questionId: question.questionId,
@@ -12,7 +12,7 @@ const baseAnswer = {
 
 const handlers = {
   get: async (request, h) => {
-    return h.view(constants.views.FLOOD_LOCATION_OPTION, {
+    return h.view(constants.views.FLOOD_RISK, {
       ...getContext(request)
     })
   },
@@ -22,7 +22,7 @@ const handlers = {
     // validate payload
     const errorSummary = validatePayload(answerId)
     if (errorSummary.errorList.length > 0) {
-      return h.view(constants.views.FLOOD_LOCATION_OPTION, {
+      return h.view(constants.views.FLOOD_RISK, {
         ...getContext(request),
         errorSummary
       })
@@ -31,38 +31,32 @@ const handlers = {
     // convert answerId to number
     answerId = Number(answerId)
 
-    request.yar.set(constants.redisKeys.FLOOD_LOCATION_OPTION, buildAnswer(answerId))
+    request.yar.set(constants.redisKeys.FLOOD_RISK, buildAnswers(answerId))
 
-    if (answerId === question.answers.gps.answerId || answerId === question.answers.map.answerId) {
-      return h.redirect(constants.routes.FLOOD_LOCATION_MAP)
-    } else if (answerId === question.answers.home.answerId) {
-      return h.redirect(constants.routes.FLOOD_FIND_ADDRESS)
-    } else {
-      return h.redirect(constants.routes.FLOOD_LOCATION_DESCRIPTION)
-    }
+    return h.redirect(constants.routes.FLOOD_SOURCE)
   }
 }
 
-const getContext = (request) => {
-  const answers = request.yar.get(constants.redisKeys.FLOOD_LOCATION_OPTION)
+const getContext = request => {
+  const answers = request.yar.get(question.key)
   return {
     question,
     answers
   }
 }
 
-const validatePayload = (answerId) => {
+const validatePayload = answerId => {
   const errorSummary = getErrorSummary()
   if (!answerId) {
     errorSummary.errorList.push({
-      text: 'Select how you want to give the location',
+      text: 'Select what you would like to report',
       href: '#answerId'
     })
   }
   return errorSummary
 }
 
-const buildAnswer = (answerId) => {
+const buildAnswers = (answerId) => {
   return [{
     ...baseAnswer,
     answerId
@@ -72,13 +66,12 @@ const buildAnswer = (answerId) => {
 export default [
   {
     method: 'GET',
-    path: constants.routes.FLOOD_LOCATION_OPTION,
+    path: constants.routes.FLOOD_RISK,
     handler: handlers.get
   },
   {
     method: 'POST',
-    path: constants.routes.FLOOD_LOCATION_OPTION,
+    path: constants.routes.FLOOD_RISK,
     handler: handlers.post
   }
-
 ]

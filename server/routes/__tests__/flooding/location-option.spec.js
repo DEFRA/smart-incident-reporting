@@ -3,7 +3,7 @@ import constants from '../../../utils/constants.js'
 import { questionSets } from '../../../utils/question-sets.js'
 
 const url = constants.routes.FLOOD_LOCATION_OPTION
-const question = questionSets.FLOOD.questions.FLOOD_LOCATION_OPTION
+const question = questionSets.FLOODING.questions.FLOOD_LOCATION_OPTION
 const baseAnswer = {
   questionId: question.questionId,
   questionAsked: question.text,
