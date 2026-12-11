@@ -75,6 +75,8 @@ describe('RARS Confirm Site Routes', () => {
         expect(response.payload).toContain(site.town)
         expect(response.payload).toContain(site.postcode)
         expect(response.payload).toContain(`href="${chooseSite}"`)
+        expect(response.payload).toContain('Confirm site')
+        expect(response.payload).toContain('Choose a different site address')
       })
 
       it('Sad: redirects to choose site when no site has been selected', async () => {
