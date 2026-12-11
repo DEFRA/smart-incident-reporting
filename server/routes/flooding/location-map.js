@@ -3,7 +3,7 @@ import bngToNgr from '../../utils/bng-to-ngr.js'
 import { questionSets } from '../../utils/question-sets.js'
 import { oSGBToWGS84 } from '../../utils/transform-point.js'
 
-const question = questionSets.FLOOD.questions.FLOOD_LOCATION_MAP
+const question = questionSets.FLOODING.questions.FLOOD_LOCATION_MAP
 const baseAnswer = {
   questionId: question.questionId,
   questionAsked: question.text,
@@ -31,7 +31,7 @@ const handlers = {
 
     const lngLat = oSGBToWGS84(point)
     request.yar.set(question.key, buildAnswer(point, lngLat))
-    return h.redirect(constants.routes.NEXT_STEP) // Replace '/next-step' with the actual next step URL
+    return h.redirect(constants.routes.FLOOD_WHEN)
   }
 }
 
