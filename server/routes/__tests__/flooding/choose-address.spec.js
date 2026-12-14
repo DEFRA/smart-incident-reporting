@@ -41,6 +41,18 @@ describe('Flooding Choose Address Routes', () => {
       expect(response.payload).toContain('2 addresses found for')
     })
 
+    it('Happy: Should show postcode results when building details are omitted', async () => {
+      findByPostcode.mockResolvedValueOnce({ payload: apiPayload })
+      const response = await submitGetRequest({ url }, 'Choose an address', constants.statusCodes.OK, {
+        [constants.redisKeys.FLOOD_FIND_ADDRESS]: { postcode: search.postcode }
+      })
+      const cachedResult = response.request.yar.get(constants.redisKeys.FLOOD_CHOOSE_ADDRESS)
+      expect(findByPostcode).toHaveBeenCalledWith(search.postcode)
+      expect(cachedResult.buildingDetails).toBe('')
+      expect(cachedResult.resultsData).toHaveLength(2)
+      expect(response.payload).toContain('Test House, Testtown, TE1 0ST')
+    })
+
     it('Happy: Should deduplicate addresses with the same UPRN', async () => {
       const duplicatePayload = { ...apiPayload, results: [...apiPayload.results, apiPayload.results[0]] }
       findByPostcode.mockResolvedValueOnce({ payload: duplicatePayload })
@@ -105,6 +117,23 @@ describe('Flooding Choose Address Routes', () => {
       })
       expect(response.headers.location).toBe(constants.routes.FLOOD_CONFIRM_ADDRESS)
       expect(response.request.yar.get(constants.redisKeys.FLOOD_CONFIRM_ADDRESS)).toEqual({ selectedAddress: [selectedAddress] })
+    })
+
+    it('Happy: accepts a string selection for a numeric UPRN', async () => {
+      const numericAddress = { ...selectedAddress, uprn: Number(selectedAddress.uprn) }
+      const response = await submitPostRequest({ url, payload: { answerId: selectedAddress.uprn } }, constants.statusCodes.REDIRECT, {
+        [constants.redisKeys.FLOOD_CHOOSE_ADDRESS]: { ...result, resultsData: [numericAddress] }
+      })
+      expect(response.headers.location).toBe(constants.routes.FLOOD_CONFIRM_ADDRESS)
+      expect(response.request.yar.get(constants.redisKeys.FLOOD_CONFIRM_ADDRESS)).toEqual({ selectedAddress: [numericAddress] })
+    })
+
+    it('Sad: rejects a selection when the search returned no results', async () => {
+      const response = await submitPostRequest({ url, payload: { answerId: selectedAddress.uprn } }, constants.statusCodes.OK, {
+        [constants.redisKeys.FLOOD_CHOOSE_ADDRESS]: { resultsFound: false, ...search }
+      })
+      expect(response.payload).toContain('Select an address')
+      expect(response.request.yar.get(constants.redisKeys.FLOOD_CONFIRM_ADDRESS)).toBeNull()
     })
 
     it.each([undefined, '99999999999'])('Sad: rejects an absent or unknown selection: %s', async answerId => {
