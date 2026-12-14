@@ -162,6 +162,12 @@ const FLOOD_CONTACT_LOCAL_COUNCIL = 'flooding/contact-local-council'
 const FLOOD_CONTACT_WATER_COMPANY = 'flooding/contact-water-company'
 const FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL = 'flooding/contact-ea-or-local-council'
 const FLOOD_LOCATION_OPTION = 'flooding/location-option'
+const FLOOD_FIND_ADDRESS = 'flooding/find-address'
+const FLOOD_CHOOSE_ADDRESS = 'flooding/choose-address'
+const FLOOD_LOCATION_ADDRESS = 'flooding/location-address'
+const FLOOD_CONFIRM_ADDRESS = 'flooding/confirm-address'
+const FLOOD_EXCEEDED_ATTEMPTS = 'flooding/exceeded-attempts'
+const FLOOD_WHEN = 'flooding/when'
 
 // Testing helper pages
 const TEST_MEDIA_UPLOAD_SUBMIT = 'test-media-upload-submit'
@@ -301,7 +307,13 @@ const views = {
   FLOOD_CONTACT_LOCAL_COUNCIL,
   FLOOD_CONTACT_WATER_COMPANY,
   FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL,
-  FLOOD_LOCATION_OPTION
+  FLOOD_LOCATION_OPTION,
+  FLOOD_FIND_ADDRESS,
+  FLOOD_CHOOSE_ADDRESS,
+  FLOOD_EXCEEDED_ATTEMPTS,
+  FLOOD_LOCATION_ADDRESS,
+  FLOOD_CONFIRM_ADDRESS,
+  FLOOD_WHEN
 }
 
 const routes = {
