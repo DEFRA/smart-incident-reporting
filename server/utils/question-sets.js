@@ -1661,6 +1661,33 @@ const questionSets = {
             text: 'something else or you do not know'
           }
         }
+      },
+      FLOOD_LOCATION_ADDRESS: {
+        questionId: 1400,
+        key: constants.redisKeys.FLOOD_LOCATION_ADDRESS,
+        text: 'Enter your address',
+        answers: {
+          addressLine1: {
+            answerId: 1401,
+            text: 'Address line 1'
+          },
+          addressLine2: {
+            answerId: 1402,
+            text: 'Address line 2 (optional)'
+          },
+          townOrCity: {
+            answerId: 1403,
+            text: TOWN_OR_CITY
+          },
+          county: {
+            answerId: 1404,
+            text: 'County (optional)'
+          },
+          postcode: {
+            answerId: 1405,
+            text: 'Postcode'
+          }
+        }
       }
     }
   }
