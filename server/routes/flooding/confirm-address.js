@@ -30,7 +30,8 @@ const handlers = {
 const formatAddress = address => {
   const MAX_LINE_LENGTH = 60
   const addressParts = address.split(',').map(part => part.trim())
-  const baseSegments = addressParts.slice(0, -2)
+  const n = 2
+  const baseSegments = addressParts.slice(0, -n)
   const townOrCity = addressParts[addressParts.length - 2]
   const postcode = addressParts[addressParts.length - 1]
   let addressLine1 = ''

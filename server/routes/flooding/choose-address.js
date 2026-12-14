@@ -116,7 +116,8 @@ const processPayload = (payload, buildingDetails) => {
 
 const filterResults = (address, buildingDetails) => {
   const addressParts = address.toLowerCase().split(', ')
-  const addressLine1 = addressParts.slice(0, -2)
+  const n = 2
+  const addressLine1 = addressParts.slice(0, -n)
   return addressLine1.includes(buildingDetails.toLowerCase())
 }
 
