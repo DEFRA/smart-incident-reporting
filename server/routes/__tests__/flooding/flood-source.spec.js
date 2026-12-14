@@ -14,7 +14,7 @@ const baseAnswer = {
 }
 const sources = [
   { answer: 'brookStreamOrSpring', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
-  { answer: 'canal', redirectTo: constants.routes.FLOOD_CONTACT_CANAL_AND_RIVER_TRUST, destinationTitle: 'CONTACT CANAL AND RIVER TRUST' },
+  { answer: 'canal', redirectTo: constants.routes.FLOOD_CONTACT_CANAL_AND_RIVER_TRUST, destinationTitle: 'Contact the Canal & River Trust' },
   { answer: 'river', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'publicDrainFloodedRoad', redirectTo: constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL, destinationTitle: 'CONTACT LOCAL COUNCIL' },
   { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
