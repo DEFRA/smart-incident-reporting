@@ -20,7 +20,7 @@ const sources = [
   { answer: 'reservoirOrDam', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
   { answer: 'sewerBurstWaterMain', redirectTo: constants.routes.FLOOD_CONTACT_WATER_COMPANY, destinationTitle: 'CONTACT WATER COMPANY' },
   { answer: 'sea', redirectTo: constants.routes.FLOOD_LOCATION_OPTION, destinationTitle: 'LOCATION OPTION' },
-  { answer: 'unknown', redirectTo: constants.routes.FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL, destinationTitle: 'CONTACT EA OR LOCAL COUNCIL' }
+  { answer: 'unknown', redirectTo: constants.routes.FLOOD_CONTACT_EA_OR_LOCAL_COUNCIL, destinationTitle: 'Contact the Environment Agency or your local council' }
 ]
 
 describe(url, () => {
