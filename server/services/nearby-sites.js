@@ -1,5 +1,7 @@
-import { getJson } from '../utils/util.js'
+import { get } from '../utils/util.js'
+import constants from '../utils/constants.js'
 
+const SITE_SEARCH_KEY = 'rars/site-search'
 const PUBLIC_REGISTER_URL = 'https://environment.data.gov.uk/public-register'
 const REGISTERS = [
   'industrial-installations',
@@ -7,14 +9,33 @@ const REGISTERS = [
 ]
 const SEARCH_RADIUS_KM = 3
 const MAX_RESULTS = 2000
+const LOOKUP_TIMEOUT_MS = 10000
 
 const searchRegister = async (register, query) => {
+  const url = `${PUBLIC_REGISTER_URL}/${register}/registration.json?${query}`
+  const { items } = await get(url, {
+    json: true,
+    timeout: LOOKUP_TIMEOUT_MS
+  }, true)
+
+  if (!Array.isArray(items)) {
+    throw new Error(`Invalid public register response for ${register}`)
+  }
+  return items
+}
+
+const searchRegisters = async query => {
   try {
-    const { items } = await getJson(`${PUBLIC_REGISTER_URL}/${register}/registration.json?${query}`, true)
-    return { items }
+    const results = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Public register lookup timed out after 10 seconds')), LOOKUP_TIMEOUT_MS)
+      Promise.all(REGISTERS.map(register => searchRegister(register, query)))
+        .finally(() => clearTimeout(timeout))
+        .then(resolve, reject)
+    })
+    return { items: results.flat(), apiDown: false }
   } catch (e) {
-    console.log(`Error occurred while calling public register api for ${register}` + e)
-    return { items: [], failed: true }
+    console.log('Error occurred while calling public register api: ' + e)
+    return { items: [], apiDown: true }
   }
 }
 
@@ -44,9 +65,7 @@ const findSitesNearby = async (easting, northing) => {
     dist: SEARCH_RADIUS_KM,
     _limit: MAX_RESULTS
   })
-  const results = await Promise.all(REGISTERS.map(register => searchRegister(register, query)))
-  const items = results.flatMap(result => result.items)
-  const apiDown = results.some(result => result.failed)
+  const { items, apiDown } = await searchRegisters(query)
 
   const sites = new Map()
   items
@@ -74,6 +93,17 @@ const findSitesNearby = async (easting, northing) => {
   return { sites: [...sites.values()], apiDown }
 }
 
+const prepareSiteSearch = (request, point, noSitesRedirect) => {
+  request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, [])
+  request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, false)
+  request.yar.clear(SITE_SEARCH_KEY)
+  if (point) {
+    request.yar.set(SITE_SEARCH_KEY, { point, noSitesRedirect })
+  }
+}
+
 export {
-  findSitesNearby
+  findSitesNearby,
+  prepareSiteSearch,
+  SITE_SEARCH_KEY
 }

@@ -1,24 +1,24 @@
 import { findSitesNearby } from '../nearby-sites.js'
-import { getJson } from '../../utils/util.js'
+import { get } from '../../utils/util.js'
 
 jest.mock('../../utils/util.js', () => ({
-  getJson: jest.fn()
+  get: jest.fn()
 }))
 
 describe('findSitesNearby', () => {
   afterEach(() => jest.resetAllMocks())
 
   it('searches only installations and waste operations registers within 3km', async () => {
-    getJson.mockResolvedValue({ items: [] })
+    get.mockResolvedValue({ items: [] })
     await findSitesNearby(374999.4, 164393.6)
     const query = 'easting=374999&northing=164394&dist=3&_limit=2000'
-    expect(getJson).toHaveBeenCalledTimes(2)
-    expect(getJson).toHaveBeenCalledWith(`https://environment.data.gov.uk/public-register/industrial-installations/registration.json?${query}`, true)
-    expect(getJson).toHaveBeenCalledWith(`https://environment.data.gov.uk/public-register/waste-operations/registration.json?${query}`, true)
+    expect(get).toHaveBeenCalledTimes(2)
+    expect(get).toHaveBeenCalledWith(`https://environment.data.gov.uk/public-register/industrial-installations/registration.json?${query}`, { json: true, timeout: 10000 }, true)
+    expect(get).toHaveBeenCalledWith(`https://environment.data.gov.uk/public-register/waste-operations/registration.json?${query}`, { json: true, timeout: 10000 }, true)
   })
 
   it('returns unique sites across registers ordered by distance with split address details', async () => {
-    getJson
+    get
       .mockResolvedValueOnce({
         items: [
           {
@@ -52,7 +52,7 @@ describe('findSitesNearby', () => {
   })
 
   it('excludes mobile plant sites', async () => {
-    getJson
+    get
       .mockResolvedValueOnce({
         items: [
           { '@id': 'u1', distance: 0.1, holder: { name: 'Mobile' }, site: { siteAddress: { address: 'Mobile Plant, Mobile Plant', street_address: 'Mobile Plant, Mobile Plant' } } },
@@ -65,7 +65,7 @@ describe('findSitesNearby', () => {
   })
 
   it('handles a single activity returned as an object rather than an array', async () => {
-    getJson
+    get
       .mockResolvedValueOnce({
         items: [{ '@id': 'u1', distance: 1, holder: { name: 'Site' }, activity: { comment: 'Only activity', primaryActivityFlag: 1 } }]
       })
@@ -74,18 +74,69 @@ describe('findSitesNearby', () => {
     expect(sites[0].primaryActivity).toBe('Only activity')
   })
 
-  it('flags the api as down but still returns results from other registers when one call fails', async () => {
-    getJson
+  it('flags the api as down when one register fails, even if the other returns sites', async () => {
+    get
       .mockRejectedValueOnce(new Error('boom'))
       .mockResolvedValueOnce({ items: [{ '@id': 'u1', distance: 1, holder: { name: 'Site' } }] })
     expect(await findSitesNearby(1, 2)).toEqual({
       apiDown: true,
-      sites: [{ id: 'u1', name: 'Site', address: '', streetAddress: '', town: '', postcode: '', registrationNumber: '', primaryActivity: '', distance: 1 }]
+      sites: []
     })
   })
 
   it('returns an empty list when all api calls fail', async () => {
-    getJson.mockRejectedValue(new Error('boom'))
+    get.mockRejectedValue(new Error('boom'))
     expect(await findSitesNearby(1, 2)).toEqual({ sites: [], apiDown: true })
+  })
+
+  it('does not wait for the other register when one fails', async () => {
+    get
+      .mockRejectedValueOnce(new Error('unavailable'))
+      .mockImplementationOnce(() => new Promise(() => {}))
+
+    expect(await findSitesNearby(1, 2)).toEqual({ sites: [], apiDown: true })
+  })
+
+  it.each([{}, { items: null }, { items: {} }])('flags an invalid response as unavailable: %j', async response => {
+    get.mockResolvedValue(response)
+    expect(await findSitesNearby(1, 2)).toEqual({ sites: [], apiDown: true })
+  })
+
+  it('waits up to 10 seconds for both registers, then ignores late results', async () => {
+    jest.useFakeTimers()
+    try {
+      get
+        .mockResolvedValueOnce({ items: [] })
+        .mockImplementationOnce(() => new Promise(resolve => {
+          setTimeout(() => resolve({ items: [{ '@id': 'late', holder: { name: 'Late site' } }] }), 10001)
+        }))
+      const onComplete = jest.fn()
+      const lookup = findSitesNearby(1, 2).then(onComplete)
+
+      await jest.advanceTimersByTimeAsync(9999)
+      expect(onComplete).not.toHaveBeenCalled()
+      await jest.advanceTimersByTimeAsync(1)
+      await lookup
+      expect(onComplete).toHaveBeenCalledWith({ sites: [], apiDown: true })
+
+      await jest.advanceTimersByTimeAsync(1)
+      expect(onComplete).toHaveBeenCalledTimes(1)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('accepts a successful response just before the deadline', async () => {
+    jest.useFakeTimers()
+    try {
+      get.mockImplementation(() => new Promise(resolve => {
+        setTimeout(() => resolve({ items: [] }), 9999)
+      }))
+      const lookup = findSitesNearby(1, 2)
+      await jest.advanceTimersByTimeAsync(9999)
+      expect(await lookup).toEqual({ sites: [], apiDown: false })
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

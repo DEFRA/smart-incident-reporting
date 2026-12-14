@@ -4,6 +4,7 @@ import { questionSets } from '../../../utils/question-sets.js'
 import { findSitesNearby } from '../../../services/nearby-sites.js'
 
 jest.mock('../../../services/nearby-sites.js', () => ({
+  ...jest.requireActual('../../../services/nearby-sites.js'),
   findSitesNearby: jest.fn()
 }))
 
@@ -67,6 +68,7 @@ describe('RARS Location Description Optional Routes', () => {
     await submitPostRequest({ url: constants.routes.SMELL_LOCATION_MAP, payload: { point: '[374999,164393]' } })
     findSitesNearby.mockResolvedValueOnce({ sites: [{ id: 'new', name: 'New Site' }], apiDown: false })
     await submitPostRequest({ url: constants.routes.SMELL_LOCATION_DESCRIPTION_OPTIONAL, payload: {} })
+    await submitGetRequest({ url: `${constants.routes.SMELL_CHOOSE_SITE}/results` }, null, constants.statusCodes.REDIRECT)
     const newList = await submitGetRequest({ url: constants.routes.SMELL_CHOOSE_SITE }, 'Choose the site you want to report')
 
     expect(findSitesNearby).toHaveBeenCalledWith(374999, 164393)
@@ -136,6 +138,8 @@ describe('RARS Location Description Optional Routes', () => {
           payload: { otherLocationInfo: 'Near the railway bridge' }
         }, constants.statusCodes.REDIRECT, sessionData)
 
+        expect(findSitesNearby).not.toHaveBeenCalled()
+        await submitGetRequest({ url: `${constants.routes.SMELL_CHOOSE_SITE}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(374999, 164393)
         expect(response.headers.location).toEqual(constants.routes.SMELL_CHOOSE_SITE)
       })
@@ -161,6 +165,7 @@ describe('RARS Location Description Optional Routes', () => {
           payload: { point: '[374999,164393]' }
         }, constants.statusCodes.REDIRECT, sessionData)
         await submitPostRequest({ url, payload: {} })
+        await submitGetRequest({ url: `${chooseSiteUrl}/results` }, null, constants.statusCodes.REDIRECT)
         const response = await submitGetRequest({ url: chooseSiteUrl }, 'Choose the site you want to report')
 
         expect(response.payload).toContain('of location provided.')
@@ -194,9 +199,10 @@ describe('RARS Location Description Optional Routes', () => {
           payload: { otherLocationInfo: 'Near the railway bridge' }
         }, constants.statusCodes.REDIRECT, sessionData)
 
+        const result = await submitGetRequest({ url: `${chooseSiteUrl}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(374999, 164393)
         expect(response.headers.location).toEqual(chooseSiteUrl)
-        expect(response.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual([])
+        expect(result.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual([])
       })
 
       it('Should not store data when payload is empty', async () => {

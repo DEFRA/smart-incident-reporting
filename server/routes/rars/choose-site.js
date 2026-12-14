@@ -1,6 +1,7 @@
 import constants from '../../utils/constants.js'
 import { getErrorSummary, getServiceDetails } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
+import { findSitesNearby, SITE_SEARCH_KEY } from '../../services/nearby-sites.js'
 
 const addressQuestion = questionSets.REPORT_REGULATED_SITE.questions.RARS_LOCATION_ADDRESS
 
@@ -13,11 +14,36 @@ const createChooseSiteRoutes = ({ problem, route, redirect }) => {
         return h.redirect(redirect.manualSite)
       }
 
+      if (request.yar.get(SITE_SEARCH_KEY)) {
+        return h.view(constants.views.RARS_CHOOSE_SITE, {
+          ...serviceDetails,
+          isLoading: true,
+          resultsUrl: `${route}/results`,
+          hideBackLink: true
+        })
+      }
+
       const sites = request.yar.get(constants.redisKeys.RARS_NEARBY_SITES) || []
       return h.view(constants.views.RARS_CHOOSE_SITE, {
         ...serviceDetails,
         ...getContext(request, sites, redirect)
       })
+    },
+    results: async (request, h) => {
+      const search = request.yar.get(SITE_SEARCH_KEY)
+      if (!search) {
+        return h.redirect(route)
+      }
+
+      const { sites, apiDown } = await findSitesNearby(...search.point)
+      request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, sites)
+      request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, apiDown)
+      request.yar.clear(SITE_SEARCH_KEY)
+
+      if (apiDown) {
+        return h.redirect(redirect.manualSite)
+      }
+      return h.redirect(sites.length === 0 && search.noSitesRedirect ? search.noSitesRedirect : route)
     },
     post: async (request, h) => {
       const { answerId } = request.payload
@@ -46,6 +72,7 @@ const createChooseSiteRoutes = ({ problem, route, redirect }) => {
 
   return [
     { method: 'GET', path: route, handler: handlers.get },
+    { method: 'GET', path: `${route}/results`, handler: handlers.results },
     { method: 'POST', path: route, handler: handlers.post }
   ]
 }

@@ -4,6 +4,7 @@ import constants from '../../../utils/constants.js'
 import { findSitesNearby } from '../../../services/nearby-sites.js'
 
 jest.mock('../../../services/nearby-sites.js', () => ({
+  ...jest.requireActual('../../../services/nearby-sites.js'),
   findSitesNearby: jest.fn()
 }))
 
@@ -74,13 +75,17 @@ describe('RARS Confirm Address Routes', () => {
     })
 
     describe('POST', () => {
-      it('Happy: stores nearby sites and redirects to choose site when sites are found', async () => {
+      it('Happy: defers the lookup until after the loading page', async () => {
         const sites = [{ id: 'EPR/AB1234CD', name: 'Site A', address: '1 Road, Town, TE1 0ST' }]
         findSitesNearby.mockResolvedValueOnce({ sites, apiDown: false })
         const response = await submitPostRequest({ url }, constants.statusCodes.REDIRECT, singleLineSession)
         expect(response.headers.location).toEqual(chooseSite)
+        expect(findSitesNearby).not.toHaveBeenCalled()
+        await submitGetRequest({ url: chooseSite }, 'Choose the site you want to report')
+        await submitGetRequest({ url: `${chooseSite}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(365739, 343015)
-        expect(response.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual(sites)
+        const results = await submitGetRequest({ url: chooseSite }, 'Choose the site you want to report')
+        expect(results.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual(sites)
       })
 
       it('uses the confirmed address after a map search', async () => {
@@ -90,6 +95,7 @@ describe('RARS Confirm Address Routes', () => {
           [constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION]: true
         }
         await submitPostRequest({ url }, constants.statusCodes.REDIRECT, sessionData)
+        await submitGetRequest({ url: `${chooseSite}/results` }, null, constants.statusCodes.REDIRECT)
         const response = await submitGetRequest({ url: chooseSite }, 'Choose the site you want to report')
 
         expect(response.payload).toContain('of <b>TE1 0ST</b>')
@@ -100,7 +106,9 @@ describe('RARS Confirm Address Routes', () => {
         const options = { url }
         findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: false })
         const response = await submitPostRequest(options, constants.statusCodes.REDIRECT, singleLineSession)
-        expect(response.headers.location).toEqual(redirect)
+        expect(response.headers.location).toEqual(chooseSite)
+        const result = await submitGetRequest({ url: `${chooseSite}/results` }, null, constants.statusCodes.REDIRECT)
+        expect(result.headers.location).toEqual(redirect)
 
         expect(response.request.yar.get(constants.redisKeys.RARS_LOCATION_ADDRESS)).toEqual([{
           ...baseAddressAnswer,
@@ -145,6 +153,13 @@ describe('RARS Confirm Address Routes', () => {
           answerId: locationMapQuestion.answers.lat.answerId,
           otherDetails: '52.983388'
         }])
+      })
+
+      it('redirects a failed search to manual entry rather than the no-results journey', async () => {
+        findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: true })
+        await submitPostRequest({ url }, constants.statusCodes.REDIRECT, singleLineSession)
+        const response = await submitGetRequest({ url: `${chooseSite}/results` }, null, constants.statusCodes.REDIRECT)
+        expect(response.headers.location).toBe(chooseSite.replace('/choose-site', '/source-details'))
       })
     })
   })

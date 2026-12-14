@@ -2,6 +2,31 @@
 
 {% set pageTitle = 'Choose the site you want to report' %}
 
+{% block head %}
+  {{ super() }}
+  {% if isLoading %}
+    <meta http-equiv="refresh" content="1;url={{ resultsUrl }}">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if isLoading %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <h1 class="govuk-heading-l">Choose the site you want to report</h1>
+        <div class="hods-loading-spinner" role="status">
+          <div class="hods-loading-spinner__spinner" aria-hidden="true"></div>
+          <div class="hods-loading-spinner__content">
+            <p class="govuk-body govuk-!-font-weight-bold">Getting site addresses</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
 {% block formContent %}
 
 <div class="govuk-grid-row">

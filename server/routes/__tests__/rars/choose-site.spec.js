@@ -1,6 +1,12 @@
 import { submitGetRequest, submitPostRequest } from '../../../__test-helpers__/server.js'
 import constants from '../../../utils/constants.js'
 import { questionSets } from '../../../utils/question-sets.js'
+import { findSitesNearby, SITE_SEARCH_KEY } from '../../../services/nearby-sites.js'
+
+jest.mock('../../../services/nearby-sites.js', () => ({
+  ...jest.requireActual('../../../services/nearby-sites.js'),
+  findSitesNearby: jest.fn()
+}))
 
 const sites = [
   { id: 'EPR/AB1234CD', name: 'Acme Waste Ltd', address: '1, Industrial Estate, Testtown, TE1 0ST', distance: 0.1 },
@@ -26,6 +32,22 @@ const problems = [
 describe('RARS Choose Site Routes', () => {
   describe.each(problems)('$problem choose site', ({ url, manualSite, confirmSite }) => {
     describe('GET', () => {
+      it('shows the loading state instead of the site form before requesting addresses', async () => {
+        const response = await submitGetRequest({ url }, 'Choose the site you want to report', constants.statusCodes.OK, {
+          ...baseSession,
+          [SITE_SEARCH_KEY]: { point: [365739, 343015] }
+        })
+
+        expect(response.payload).toContain(`http-equiv="refresh" content="1;url=${url}/results"`)
+        expect(response.payload).toContain('<div class="hods-loading-spinner" role="status">')
+        expect(response.payload).toContain('<div class="hods-loading-spinner__spinner" aria-hidden="true"></div>')
+        expect(response.payload).toContain('<p class="govuk-body govuk-!-font-weight-bold">Getting site addresses</p>')
+        expect(response.payload).not.toContain('<form')
+        expect(response.payload).not.toContain('Acme Waste Ltd')
+        expect(response.payload).not.toContain('Enter site address manually')
+        expect(findSitesNearby).not.toHaveBeenCalled()
+      })
+
       it('Happy: lists nearby sites', async () => {
         const response = await submitGetRequest({ url }, 'Choose the site you want to report', constants.statusCodes.OK, baseSession)
         expect(response.payload).toContain('<b>2</b> addresses found within <b>3 kilometres</b> of <b>TE1 0ST</b>.')
@@ -34,6 +56,56 @@ describe('RARS Choose Site Routes', () => {
         expect(response.payload).toContain('- <b>1.20 kilometres</b>')
         expect(response.payload).toContain('value="1"')
         expect(response.payload).toContain(`href="${manualSite}"`)
+        expect(response.payload).not.toContain('hods-loading-spinner')
+        expect(response.payload).not.toContain('http-equiv="refresh"')
+      })
+
+      describe('GET results', () => {
+        let pendingSession
+
+        beforeEach(() => {
+          pendingSession = {
+            ...baseSession,
+            [constants.redisKeys.RARS_SITE_FINDER_API_DOWN]: false,
+            [SITE_SEARCH_KEY]: { point: [365739, 343015] }
+          }
+        })
+
+        it('stores successful results and continues through site selection', async () => {
+          findSitesNearby.mockResolvedValueOnce({ sites, apiDown: false })
+          const result = await submitGetRequest({ url: `${url}/results` }, null, constants.statusCodes.REDIRECT, pendingSession)
+
+          expect(result.headers.location).toBe(url)
+          expect(findSitesNearby).toHaveBeenCalledWith(365739, 343015)
+          expect(result.request.yar.get(SITE_SEARCH_KEY)).toBeFalsy()
+          expect(result.request.yar.get(constants.redisKeys.RARS_SITE_FINDER_API_DOWN)).toBe(false)
+          const response = await submitGetRequest({ url }, 'Choose the site you want to report')
+          expect(response.payload).toContain('Acme Waste Ltd')
+        })
+
+        it('redirects failed lookups to manual entry with a notification', async () => {
+          findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: true })
+          const result = await submitGetRequest({ url: `${url}/results` }, null, constants.statusCodes.REDIRECT, pendingSession)
+
+          expect(result.headers.location).toBe(manualSite)
+          expect(result.request.yar.get(constants.redisKeys.RARS_SITE_FINDER_API_DOWN)).toBe(true)
+          expect(result.request.yar.get(SITE_SEARCH_KEY)).toBeFalsy()
+          const response = await submitGetRequest({ url: manualSite })
+          expect(response.payload).toContain('Unable to load site addresses. Enter details manually')
+          expect(response.payload).toContain('govuk-notification-banner')
+        })
+
+        it('keeps successful empty map results on the normal site selection page', async () => {
+          findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: false })
+          const response = await submitGetRequest({ url: `${url}/results` }, null, constants.statusCodes.REDIRECT, pendingSession)
+          expect(response.headers.location).toBe(url)
+        })
+
+        it('does not repeat a completed lookup when results are refreshed', async () => {
+          const response = await submitGetRequest({ url: `${url}/results` }, null, constants.statusCodes.REDIRECT, baseSession)
+          expect(response.headers.location).toBe(url)
+          expect(findSitesNearby).not.toHaveBeenCalled()
+        })
       })
 
       it('redirects to enter site details manually when the site finder API is down', async () => {

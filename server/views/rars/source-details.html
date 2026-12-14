@@ -4,6 +4,12 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds"> 
+    {% if siteFinderApiDown %}
+      {{ govukNotificationBanner({
+        html: '<p class="govuk-body">Unable to load site addresses. Enter details manually.</p>'
+      }) }}
+    {% endif %}
+
     {% set yesDetailsHtml %}
 
       {{ govukInput({

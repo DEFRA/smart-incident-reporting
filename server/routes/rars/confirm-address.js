@@ -3,7 +3,7 @@ import { questionSets } from '../../utils/question-sets.js'
 import bngToNgr from '../../utils/bng-to-ngr.js'
 import { oSGBToWGS84 } from '../../utils/transform-point.js'
 import { getServiceDetails } from '../../utils/helpers.js'
-import { findSitesNearby } from '../../services/nearby-sites.js'
+import { prepareSiteSearch } from '../../services/nearby-sites.js'
 
 const addressQuestion = questionSets.REPORT_REGULATED_SITE.questions.RARS_LOCATION_ADDRESS
 const locationMapQuestion = questionSets.REPORT_REGULATED_SITE.questions.RARS_LOCATION_MAP
@@ -24,17 +24,8 @@ const createConfirmAddressRoutes = ({ problem, route, redirect }) => {
       request.yar.set(constants.redisKeys.RARS_LOCATION_ADDRESS, buildAddressAnswers(selectedAddress))
       request.yar.set(constants.redisKeys.RARS_LOCATION_MAP, buildLocationAnswers(point))
       request.yar.clear(constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION)
-      const { sites: nearbySites, apiDown } = await findSitesNearby(...point)
-      request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, nearbySites)
-      request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, apiDown)
-
-      if (nearbySites.length > 0) {
-        return h.redirect(redirect.chooseSite)
-      }
-      if (problem === 'vermin/pests') {
-        return h.redirect(redirect.recurring)
-      }
-      return h.redirect(redirect.description)
+      prepareSiteSearch(request, point, problem === 'vermin/pests' ? redirect.recurring : redirect.description)
+      return h.redirect(redirect.chooseSite)
     }
   }
 

@@ -24,6 +24,7 @@ const createSourceDetailsRoutes = ({ problem, route, redirect }) => {
         problem,
         title,
         pageTitle,
+        siteFinderApiDown: siteFinderApiDown(request),
         ...serviceDetails
       })
     },
@@ -42,6 +43,7 @@ const createSourceDetailsRoutes = ({ problem, route, redirect }) => {
           problem,
           title,
           pageTitle,
+          siteFinderApiDown: siteFinderApiDown(request),
           ...serviceDetails,
           errorSummary,
           ...request.payload,

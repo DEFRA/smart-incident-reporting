@@ -9,6 +9,7 @@ jest.mock('../../../services/find-location.js', () => ({
 }))
 
 jest.mock('../../../services/nearby-sites.js', () => ({
+  ...jest.requireActual('../../../services/nearby-sites.js'),
   findSitesNearby: jest.fn()
 }))
 
@@ -142,9 +143,13 @@ describe('RARS Location Address Routes', () => {
         const response = await submitPostRequest({
           url: constants.routes.SMELL_LOCATION_ADDRESS,
           payload: { ...payload, addressLine1: '123 Test Road' }
+        }, constants.statusCodes.REDIRECT, {
+          [constants.redisKeys.RARS_NEARBY_SITES]: []
         })
 
         expect(findByPostcode).toHaveBeenCalledWith(payload.postcode)
+        expect(findSitesNearby).not.toHaveBeenCalled()
+        await submitGetRequest({ url: `${constants.routes.SMELL_CHOOSE_SITE}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(374999, 164393)
         expect(response.headers.location).toEqual(constants.routes.SMELL_CHOOSE_SITE)
       })
@@ -167,8 +172,11 @@ describe('RARS Location Address Routes', () => {
         const response = await submitPostRequest({
           url,
           payload: { ...payload, addressLine1: 'Example Treatment Works', postcode: 'TE1 0ST' }
+        }, constants.statusCodes.REDIRECT, {
+          [constants.redisKeys.RARS_NEARBY_SITES]: []
         })
 
+        await submitGetRequest({ url: `${redirect}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(123456, 654321)
         expect(response.headers.location).toEqual(redirect)
       })
@@ -197,11 +205,14 @@ describe('RARS Location Address Routes', () => {
         })
         findSitesNearby.mockResolvedValueOnce({ sites: [], apiDown: false })
 
-        const response = await submitPostRequest({ url, payload })
+        const response = await submitPostRequest({ url, payload }, constants.statusCodes.REDIRECT, {
+          [constants.redisKeys.RARS_NEARBY_SITES]: []
+        })
 
+        const result = await submitGetRequest({ url: `${redirect}/results` }, null, constants.statusCodes.REDIRECT)
         expect(findSitesNearby).toHaveBeenCalledWith(374999, 164393)
         expect(response.headers.location).toEqual(redirect)
-        expect(response.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual([])
+        expect(result.request.yar.get(constants.redisKeys.RARS_NEARBY_SITES)).toEqual([])
       })
 
       it('handles when postcodeResults.results is null or undefined', async () => {

@@ -2,7 +2,7 @@ import constants from '../../utils/constants.js'
 import { getErrorSummary, getServiceDetails } from '../../utils/helpers.js'
 import { questionSets } from '../../utils/question-sets.js'
 import { findByPostcode } from '../../services/find-location.js'
-import { findSitesNearby } from '../../services/nearby-sites.js'
+import { prepareSiteSearch } from '../../services/nearby-sites.js'
 
 const question = questionSets.REPORT_REGULATED_SITE.questions.RARS_LOCATION_ADDRESS
 const { postcodeRegExp } = constants
@@ -39,8 +39,7 @@ const createLocationAddressRoutes = ({ problem, route, redirect }) => {
 
       request.yar.set(constants.redisKeys.RARS_LOCATION_ADDRESS, buildAnswers(request.payload))
       request.yar.clear(constants.redisKeys.RARS_SITE_SEARCH_MAP_LOCATION)
-      request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, [])
-      request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, false)
+      prepareSiteSearch(request)
 
       const { payload: postcodeResults } = await findByPostcode(request.payload.postcode)
       const addressPoint = findAddressPoint(request.payload, postcodeResults.results || [])
@@ -48,9 +47,7 @@ const createLocationAddressRoutes = ({ problem, route, redirect }) => {
       if (addressPoint) {
         const point = [Number(addressPoint.X_COORDINATE), Number(addressPoint.Y_COORDINATE)]
         if (point.every(Number.isFinite)) {
-          const { sites: nearbySites, apiDown } = await findSitesNearby(...point)
-          request.yar.set(constants.redisKeys.RARS_NEARBY_SITES, nearbySites)
-          request.yar.set(constants.redisKeys.RARS_SITE_FINDER_API_DOWN, apiDown)
+          prepareSiteSearch(request, point)
         }
       }
 

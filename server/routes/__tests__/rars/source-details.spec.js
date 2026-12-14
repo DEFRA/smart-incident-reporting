@@ -117,7 +117,25 @@ describe('RARS Source Details Routes', () => {
           ? { [constants.redisKeys.PESTS_TYPE_SELECTED]: 'vermin/pests' }
           : {}
 
-        await submitGetRequest({ url }, header, constants.statusCodes.OK, sessionData)
+        const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, sessionData)
+        expect(response.payload).not.toContain('govuk-notification-banner')
+      })
+
+      it('displays the failure banner on the site or business responsible page', async () => {
+        const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, {
+          [constants.redisKeys.RARS_SITE_FINDER_API_DOWN]: true,
+          [constants.redisKeys.PESTS_TYPE_SELECTED]: 'vermin/pests'
+        })
+        expect(response.payload).toContain('govuk-notification-banner')
+        expect(response.payload).toContain('Unable to load site addresses. Enter details manually')
+      })
+
+      it('keeps the failure notification when manual details need correcting', async () => {
+        const response = await submitPostRequest({ url, payload: { answerId: 'yes' } }, constants.statusCodes.OK, {
+          [constants.redisKeys.RARS_SITE_FINDER_API_DOWN]: true
+        })
+        expect(response.payload).toContain('Unable to load site addresses. Enter details manually')
+        expect(response.payload).toContain('Enter a name')
       })
     })
   })
