@@ -11,6 +11,19 @@ const submissionTimestamp = '2026-04-09T09:00:00.000Z'
 const sessionId = 'test-session-id'
 const expectedMediaUploadLink = `/media/upload-photo?sirid=${sessionId}`
 
+const renderSavedConfirmation = async (savedData) => {
+  const sessionData = { [constants.redisKeys.REPORT_SENT_PAGE_DATA]: savedData }
+  const get = jest.fn(key => sessionData[key])
+  const reset = jest.fn(() => {
+    delete sessionData[constants.redisKeys.REPORT_SENT_PAGE_DATA]
+  })
+  const view = jest.fn()
+
+  await reportSentRoutes[0].handler({ yar: { get, reset } }, { view })
+
+  return { view, reset, get }
+}
+
 const journeySessionData = {
   100: {
     contactDetails: {
@@ -142,6 +155,146 @@ describe(url, () => {
           mediaUploadLink: expectedMediaUploadLink
         })
       }))
+    })
+
+    it.each([
+      { photos: true, videos: false },
+      { photos: false, videos: true },
+      { photos: true, videos: true },
+      { photos: false, videos: false }
+    ])('should render flood confirmation for photos=$photos and videos=$videos', async ({ photos, videos }) => {
+      const email = 'flood-reporter@example.com'
+      const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, {
+        [constants.redisKeys.REPORT_SENT_PAGE_DATA]: {
+          isFlood: true,
+          reportersEmail: email,
+          hasPhoneNumber: false,
+          userAgreedForImages: photos,
+          userAgreedForVideos: videos,
+          mediaUploadLink: photos ? expectedMediaUploadLink : undefined
+        }
+      })
+      const html = parse(response.payload)
+      const panel = html.querySelector('.govuk-panel')
+      const uploadLinks = html.querySelectorAll(`a[href="${expectedMediaUploadLink}"]`)
+
+      expect(panel.classList.contains('govuk-panel--confirmation')).toBe(true)
+      expect(panel.classList.contains('govuk-panel--blue')).toBe(photos || videos)
+      expect(uploadLinks).toHaveLength(photos ? 2 : 0)
+      expect(html.text.includes('Upload photos')).toBe(photos)
+      expect(html.text.includes('We have also sent you this link by email.')).toBe(photos)
+      expect(html.text.includes('Someone will contact you separately if we need to see any videos.')).toBe(videos)
+      expect(html.text.includes('Photos and video')).toBe(photos || videos)
+      expect(response.payload).not.toContain(email)
+      expect(html.text).not.toContain('Report another problem')
+      expect(html.text).toContain('What happens next')
+      expect(html.text).toContain(constants.serviceNames.FLOOD)
+      expect(html.querySelector('title').text).toContain(constants.serviceNames.FLOOD)
+      expect(html.querySelector('#back-link')).toBeNull()
+    })
+
+    it('should render a green flood confirmation without media content when media data is missing', async () => {
+      const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, {
+        [constants.redisKeys.REPORT_SENT_PAGE_DATA]: {
+          isFlood: true,
+          reportersEmail: '',
+          hasPhoneNumber: false
+        }
+      })
+      const html = parse(response.payload)
+
+      expect(html.querySelector('.govuk-panel').classList.contains('govuk-panel--blue')).toBe(false)
+      expect(html.text).not.toContain('Photos and video')
+      expect(html.text).not.toContain('Upload photos')
+      expect(html.text).not.toContain('Someone will contact you separately')
+    })
+
+    it.each([
+      { reportersEmail: 'flood-reporter@example.com', hasPhoneNumber: false, expectedContact: true },
+      { reportersEmail: '', hasPhoneNumber: true, expectedContact: true },
+      { reportersEmail: '', hasPhoneNumber: false, expectedContact: false }
+    ])('should preserve contact wording for flood with email="$reportersEmail" and phone=$hasPhoneNumber', async ({ reportersEmail, hasPhoneNumber, expectedContact }) => {
+      const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, {
+        [constants.redisKeys.REPORT_SENT_PAGE_DATA]: {
+          isFlood: true,
+          reportersEmail,
+          hasPhoneNumber,
+          userAgreedForImages: false,
+          userAgreedForVideos: false
+        }
+      })
+      const html = parse(response.payload)
+
+      expect(html.text.includes('We will only contact you if we need more information')).toBe(expectedContact)
+      if (reportersEmail) {
+        expect(response.payload).not.toContain(reportersEmail)
+      }
+    })
+
+    it.each([
+      { photos: true, videos: false },
+      { photos: false, videos: true },
+      { photos: true, videos: true },
+      { photos: false, videos: false }
+    ])('should preserve non-flood banner behaviour for photos=$photos and videos=$videos', async ({ photos, videos }) => {
+      const response = await submitGetRequest({ url }, header, constants.statusCodes.OK, {
+        [constants.redisKeys.REPORT_SENT_PAGE_DATA]: {
+          reportersEmail: 'reporter@example.com',
+          userAgreedForImages: photos,
+          userAgreedForVideos: videos,
+          mediaUploadLink: photos ? expectedMediaUploadLink : undefined
+        }
+      })
+      const html = parse(response.payload)
+
+      expect(html.querySelector('.govuk-panel').classList.contains('govuk-panel--blue')).toBe(photos)
+      expect(response.payload).not.toContain('reporter@example.com')
+    })
+
+    it.each(['true', false, undefined])('should not treat isFlood=%s as explicit flood confirmation data', async (isFlood) => {
+      const { view } = await renderSavedConfirmation({
+        isFlood,
+        userAgreedForImages: false,
+        userAgreedForVideos: true
+      })
+
+      expect(view).toHaveBeenCalledWith(constants.views.REPORT_SENT, expect.objectContaining({
+        showBluePanel: false
+      }))
+    })
+
+    it.each(['true', 'false'])('should preserve saved flood data after resetting the session with start routes=%s', async (registerStartRoutes) => {
+      const originalValue = process.env.REGISTER_START_ROUTES
+      process.env.REGISTER_START_ROUTES = registerStartRoutes
+      try {
+        const savedData = {
+          isFlood: true,
+          userAgreedForImages: false,
+          userAgreedForVideos: true,
+          problem: 'smell'
+        }
+        const { view, reset, get } = await renderSavedConfirmation(savedData)
+
+        expect(get).toHaveBeenCalledTimes(1)
+        expect(get).toHaveBeenCalledWith(constants.redisKeys.REPORT_SENT_PAGE_DATA)
+        expect(reset).toHaveBeenCalledTimes(1)
+        expect(reset.mock.invocationCallOrder[0]).toBeLessThan(view.mock.invocationCallOrder[0])
+        expect(view).toHaveBeenCalledWith(constants.views.REPORT_SENT, expect.objectContaining({
+          photoUploadDetails: savedData,
+          showBluePanel: true,
+          hideBackLink: true,
+          problem: undefined,
+          serviceName: constants.serviceNames.FLOOD,
+          pageTitleServiceName: constants.serviceNames.FLOOD,
+          serviceUrl: registerStartRoutes === 'true' ? '/' : constants.urls.GOV_UK_FLOOD
+        }))
+      } finally {
+        if (originalValue === undefined) {
+          delete process.env.REGISTER_START_ROUTES
+        } else {
+          process.env.REGISTER_START_ROUTES = originalValue
+        }
+      }
     })
 
     it.each([
