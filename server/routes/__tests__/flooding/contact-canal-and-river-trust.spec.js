@@ -14,7 +14,7 @@ describe(url, () => {
     it(`Should display the contact information for ${url}`, async () => {
       const response = await submitGetRequest({ url }, pageTitle)
 
-      expect(response.payload).toContain('If you think there is a flood or something that might cause a flood of a canal')
+      expect(response.payload).toContain('If you think there is a flood or something that might cause a flood of a canal contact the ')
       expect(response.payload).toContain('https://canalrivertrust.org.uk/contact-us')
       expect(response.payload).toContain('Call 999 if you or someone else is in immediate danger.')
     })
