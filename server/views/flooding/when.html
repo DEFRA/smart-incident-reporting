@@ -1,0 +1,46 @@
+{% extends 'form-layout.html' %}
+
+{% set pageTitle = 'When did the flooding happen' %}
+
+{% block formContent %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ govukRadios({
+      classes: "govuk-radios",
+      id: "answerId",
+      name: "answerId",
+      fieldset: {
+        legend: {
+          text: pageTitle + "?",
+          classes: "govuk-fieldset__legend--l",
+          isPageHeading: true
+        }
+      },
+      errorMessage: findErrorMessageById(errorSummary, "answerId"),
+      items: [
+        {
+          value: optionNow,
+          text: "Now",
+          checked: (answer === optionNow)
+        },
+        {
+          value: optionYesterday,
+          text: "Yesterday",
+          checked: (answer === optionYesterday)
+        },
+        {
+          value: optionAnotherDay,
+          text: "Another day",
+          checked: (answer === optionAnotherDay)
+        }
+      ]
+    }) }}
+
+    {{ govukButton({
+      text: "Continue"
+    }) }}
+  </div>
+</div>
+
+{% endblock %}
