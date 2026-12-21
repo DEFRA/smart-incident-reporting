@@ -1,7 +1,6 @@
 import constants from '../../utils/constants.js'
 import { getErrorSummary } from '../../utils/helpers.js'
 import { formatTime } from '../../utils/time-helpers.js'
-import { getNextRouteAfterWhen } from '../../utils/flood-helpers.js'
 import {
   dateValidateAndError,
   fieldErrorClasses,
@@ -61,7 +60,7 @@ const handlers = {
     const dateString = date.format('YYYY-MM-DD')
     request.yar.set(constants.redisKeys.FLOOD_DATE_AND_TIME, { dateString, time: formattedTime, payload })
     request.yar.set(constants.redisKeys.FLOOD_WHEN, dateTime.toISOString())
-    return h.redirect(getNextRouteAfterWhen(request))
+    return h.redirect(constants.routes.FLOOD_IMPACT)
   }
 }
 

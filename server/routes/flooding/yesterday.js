@@ -1,7 +1,6 @@
 import constants from '../../utils/constants.js'
 import { getErrorSummary } from '../../utils/helpers.js'
 import { formatTime } from '../../utils/time-helpers.js'
-import { getNextRouteAfterWhen } from '../../utils/flood-helpers.js'
 import moment from 'moment'
 
 const handlers = {
@@ -24,7 +23,7 @@ const handlers = {
     const dateTime = getDateTime(formattedTime)
     request.yar.set(constants.redisKeys.FLOOD_YESTERDAY, formattedTime)
     request.yar.set(constants.redisKeys.FLOOD_WHEN, dateTime.toISOString())
-    return h.redirect(getNextRouteAfterWhen(request))
+    return h.redirect(constants.routes.FLOOD_IMPACT)
   }
 }
 

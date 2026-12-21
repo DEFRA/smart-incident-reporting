@@ -1,6 +1,5 @@
 import constants from '../../utils/constants.js'
 import { getErrorSummary } from '../../utils/helpers.js'
-import { getNextRouteAfterWhen } from '../../utils/flood-helpers.js'
 
 const optionNow = 1
 const optionYesterday = 2
@@ -28,7 +27,7 @@ const handlers = {
 
     if (answerId === optionNow) {
       request.yar.set(constants.redisKeys.FLOOD_WHEN, (new Date()).toISOString())
-      return h.redirect(getNextRouteAfterWhen(request))
+      return h.redirect(constants.routes.FLOOD_IMPACT)
     } else if (answerId === optionYesterday) {
       return h.redirect(constants.routes.FLOOD_YESTERDAY)
     }
