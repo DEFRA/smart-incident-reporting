@@ -16,6 +16,7 @@ describe(url, () => {
 
       expect(response.payload).toContain('Contact your water company')
       expect(response.payload).toContain('https://www.water.org.uk/customers/find-your-supplier')
+      expect(response.payload).toContain('to report:')
       expect(response.payload).toContain('Call 999 if you or someone else is in immediate danger.')
     })
   })

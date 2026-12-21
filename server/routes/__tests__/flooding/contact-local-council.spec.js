@@ -14,10 +14,12 @@ describe(url, () => {
     it(`Should display the local council contact information for ${url}`, async () => {
       const response = await submitGetRequest({ url }, pageTitle)
 
+      expect(response.payload).toContain('to report:')
       expect(response.payload).toContain('public drains')
       expect(response.payload).toContain('https://www.gov.uk/report-blocked-drain')
-      expect(response.payload).toContain('report a flooded road')
+      expect(response.payload).toContain('flooded roads')
       expect(response.payload).toContain('https://www.gov.uk/report-road-flooding')
+      expect(response.payload).toContain('Call 999 if you or someone else is in immediate danger.')
     })
   })
 })

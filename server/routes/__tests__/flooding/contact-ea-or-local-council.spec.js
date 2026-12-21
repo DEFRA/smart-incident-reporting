@@ -20,6 +20,7 @@ describe(url, () => {
       expect(response.payload).toContain('0800 80 70 60')
       expect(response.payload).toContain('Open every day, 24 hours a day')
       expect(response.payload).toContain('https://www.gov.uk/call-charges')
+      expect(response.payload).toContain('Call 999 if you or someone else is in immediate danger.')
     })
   })
 })

@@ -25,7 +25,7 @@ const serviceNames = {
   PESTS: 'Report vermin or pest problem from a waste facility, industrial site or farm in England',
   DUST: 'Report dust from a waste facility, industrial site or farm in England',
   MUD: 'Report mud from a waste facility, industrial site or farm in England',
-  FLOOD: 'Report flooding from a waste facility, industrial site or farm in England'
+  FLOOD: 'Report a flood or possible cause of flooding'
 }
 
 const phoneRegex = /^[\s\d-+()#]*$/
