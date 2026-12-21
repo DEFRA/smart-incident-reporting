@@ -1,12 +1,79 @@
 {% extends 'form-layout.html' %}
 
-{% set pageTitle = 'FLOOD IMPACT' %}
-
 {% block formContent %}
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <h1 class="govuk-heading-l">{{ pageTitle }}?</h1>
+    {{ govukCheckboxes({
+      name: "answerId",
+      id: "answerId",
+      errorMessage: findErrorMessageById(errorSummary, "answerId"),
+      fieldset: {
+        legend: {
+          text: pageTitle,
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend--l"
+        }
+      },
+      hint: {
+        text: "Select all that apply"
+      },
+      items: [
+        {
+          value: question.answers.yourHome.answerId,
+          text: question.answers.yourHome.text,
+          checked: getAnswer(answers, question.answers.yourHome.answerId)
+        },
+        {
+          value: question.answers.otherPropertyYouOwn.answerId,
+          text: question.answers.otherPropertyYouOwn.text,
+          checked: getAnswer(answers, question.answers.otherPropertyYouOwn.answerId)
+        },
+        {
+          value: question.answers.otherPeoplesHome.answerId,
+          text: question.answers.otherPeoplesHome.text,
+          checked: getAnswer(answers, question.answers.otherPeoplesHome.answerId)
+        },
+        {
+          value: question.answers.commercialOrPublicBuildings.answerId,
+          text: question.answers.commercialOrPublicBuildings.text,
+          checked: getAnswer(answers, question.answers.commercialOrPublicBuildings.answerId)
+        },
+        {
+          value: question.answers.farmlandOrCountryside.answerId,
+          text: question.answers.farmlandOrCountryside.text,
+          checked: getAnswer(answers, question.answers.farmlandOrCountryside.answerId)
+        },
+        {
+          value: question.answers.buildingsWithVulnerableResidents.answerId,
+          text: question.answers.buildingsWithVulnerableResidents.text,
+          checked: getAnswer(answers, question.answers.buildingsWithVulnerableResidents.answerId)
+        },
+        {
+          value: question.answers.transportOrInfrastructure.answerId,
+          text: question.answers.transportOrInfrastructure.text,
+          checked: getAnswer(answers, question.answers.transportOrInfrastructure.answerId)
+        },
+        {
+          value: question.answers.somethingElse.answerId,
+          text: question.answers.somethingElse.text,
+          checked: getAnswer(answers, question.answers.somethingElse.answerId)
+        },
+        {
+          divider: "or"
+        },
+        {
+          value: question.answers.iDontKnow.answerId,
+          text: question.answers.iDontKnow.text,
+          behaviour: "exclusive",
+          checked: getAnswer(answers, question.answers.iDontKnow.answerId)
+        }
+      ]
+    }) }}
+
+    {{ govukButton({
+      text: "Continue"
+    }) }}
   </div>
 </div>
 

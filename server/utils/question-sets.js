@@ -1741,7 +1741,50 @@ const questionSets = {
         text: 'Describe the location affected by the flood',
         answers: {
           locationDetails: {
-            answerId: 901
+            answerId: 901,
+          }
+        }
+      },
+      FLOOD_IMPACT: {
+        questionId: 220,
+        key: constants.redisKeys.FLOOD_IMPACT,
+        text: 'What is at risk from flooding?',
+        answers: {
+          yourHome: {
+            answerId: 221,
+            text: 'Your home or parts of it, including your garage if attached'
+          },
+          otherPropertyYouOwn: {
+            answerId: 222,
+            text: 'Other property you own, for example your garden, sheds or a detached garage'
+          },
+          otherPeoplesHome: {
+            answerId: 223,
+            text: 'Other people’s home'
+          },
+          commercialOrPublicBuildings: {
+            answerId: 224,
+            text: 'Commercial or public buildings, for example shops or businesses'
+          },
+          farmlandOrCountryside: {
+            answerId: 225,
+            text: 'Farmland or countryside'
+          },
+          buildingsWithVulnerableResidents: {
+            answerId: 226,
+            text: 'Public buildings with vulnerable residents, for example schools, hospitals or care homes'
+          },
+          transportOrInfrastructure: {
+            answerId: 227,
+            text: 'Roads, railways, powerlines or similar'
+          },
+          somethingElse: {
+            answerId: 228,
+            text: 'Something else'
+          },
+          iDontKnow: {
+            answerId: 229,
+            text: 'I don’t know'
           }
         }
       }
