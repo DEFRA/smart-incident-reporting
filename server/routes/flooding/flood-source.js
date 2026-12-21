@@ -42,7 +42,7 @@ const handlers = {
 
     if (answerId === question.answers.canal.answerId) {
       return h.redirect(constants.routes.FLOOD_CONTACT_CANAL_AND_RIVER_TRUST)
-    } else if (answerId === question.answers.publicDrainFloodedRoad.answerId) {
+    } else if (answerId === question.answers.blockedRoadDrainFloodedRoad.answerId) {
       return h.redirect(constants.routes.FLOOD_CONTACT_LOCAL_COUNCIL)
     } else if (answerId === question.answers.sewerBurstWaterMain.answerId) {
       return h.redirect(constants.routes.FLOOD_CONTACT_WATER_COMPANY)

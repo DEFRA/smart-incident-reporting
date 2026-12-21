@@ -1640,7 +1640,7 @@ const questionSets = {
           riverDetails: {
             answerId: 509
           },
-          publicDrainFloodedRoad: {
+          blockedRoadDrainFloodedRoad: {
             answerId: -1,
             text: 'public drain or flooded road'
           },
