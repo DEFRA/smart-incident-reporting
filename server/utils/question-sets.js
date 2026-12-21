@@ -1741,7 +1741,7 @@ const questionSets = {
         text: 'Describe the location affected by the flood',
         answers: {
           locationDetails: {
-            answerId: 901,
+            answerId: 901
           }
         }
       },
