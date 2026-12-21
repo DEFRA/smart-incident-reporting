@@ -165,6 +165,11 @@ const FLOOD_LOCATION_OPTION = 'flooding/location-option'
 const FLOOD_LOCATION_MAP = 'flooding/location-map'
 const FLOOD_LOCATION_DESCRIPTION = 'flooding/location-description'
 const FLOOD_FIND_ADDRESS = 'flooding/find-address'
+const FLOOD_CHOOSE_ADDRESS = 'flooding/choose-address'
+const FLOOD_LOCATION_ADDRESS = 'flooding/location-address'
+const FLOOD_CONFIRM_ADDRESS = 'flooding/confirm-address'
+const FLOOD_EXCEEDED_ATTEMPTS = 'flooding/exceeded-attempts'
+const FLOOD_WHEN = 'flooding/when'
 
 // Testing helper pages
 const TEST_MEDIA_UPLOAD_SUBMIT = 'test-media-upload-submit'
@@ -307,7 +312,12 @@ const views = {
   FLOOD_LOCATION_OPTION,
   FLOOD_LOCATION_MAP,
   FLOOD_LOCATION_DESCRIPTION,
-  FLOOD_FIND_ADDRESS
+  FLOOD_FIND_ADDRESS,
+  FLOOD_CHOOSE_ADDRESS,
+  FLOOD_EXCEEDED_ATTEMPTS,
+  FLOOD_LOCATION_ADDRESS,
+  FLOOD_CONFIRM_ADDRESS,
+  FLOOD_WHEN
 }
 
 const routes = {
