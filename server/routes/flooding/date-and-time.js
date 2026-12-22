@@ -44,6 +44,8 @@ const handlers = {
       if (!dateTime.isBefore(moment())) {
         errorSummary.errorList.push({ text: 'Enter a time in the past', href: '#time' })
       }
+    } else {
+      // do nothing
     }
 
     if (errorSummary.errorList.length > 0) {

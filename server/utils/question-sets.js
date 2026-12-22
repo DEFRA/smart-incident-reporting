@@ -1666,7 +1666,7 @@ const questionSets = {
       FLOOD_LOCATION_OPTION: {
         questionId: 2600,
         key: constants.redisKeys.FLOOD_LOCATION_OPTION,
-        text: 'How do you want to tell us where you\'ve seen flooding?',
+        text: 'How do you want to tell us about the location?',
         answers: {
           gps: {
             answerId: 2603,
