@@ -11,11 +11,11 @@
       {{ selectedSite.name }}{% if selectedSite.streetAddress %}<br>{{ selectedSite.streetAddress }}{% endif %}{% if selectedSite.town %}<br>{{ selectedSite.town }}{% endif %}{% if selectedSite.postcode %}<br>{{ selectedSite.postcode }}{% endif %}
     </div>
     {{ govukButton({
-      text: "Use this site",
+      text: "Confirm site",
       isStartButton: false
     }) }}
     <p class="govuk-body">
-      <a href="{{ chooseSite }}" class="govuk-link">Choose a different site</a>
+      <a href="{{ chooseSite }}" class="govuk-link">Choose a different site address</a>
     </p>
     <p class="govuk-body">
       <a href="{{ enterSite }}" class="govuk-link">Enter site address manually</a>
