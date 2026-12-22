@@ -36,7 +36,7 @@ describe(url, () => {
       )
       const html = parse(response.payload)
       expect(html.textContent).toContain(expectedGuidance)
-      expect(html.querySelector('#description[maxlength="500"]')).not.toBeNull()
+      expect(html.querySelector('.govuk-character-count[data-maxlength="500"] textarea#description')).not.toBeNull()
       expect(html.querySelector('#back-link')).not.toBeNull()
     })
 
@@ -45,7 +45,7 @@ describe(url, () => {
         ...sessionForRisk('now'),
         [question.key]: [{ ...baseAnswer, otherDetails: 'Flood details' }]
       })
-      expect(parse(response.payload).querySelector('#description').getAttribute('value')).toBe('Flood details')
+      expect(parse(response.payload).querySelector('textarea#description').textContent).toBe('Flood details')
     })
 
     it.each([undefined, 999])('redirects when no valid flood type is in session (%s)', async answerId => {
@@ -92,7 +92,7 @@ describe(url, () => {
 
       expect(html.querySelector('.govuk-error-summary').textContent)
         .toContain('The description must be 500 characters or less')
-      expect(html.querySelector('#description').getAttribute('value')).toBe(description)
+      expect(html.querySelector('textarea#description').textContent).toBe(description)
       expect(response.request.yar.get(question.key)).toBeNull()
     })
 
