@@ -166,6 +166,9 @@ const FLOOD_WHEN = 'flooding/when'
 const FLOOD_YESTERDAY = 'flooding/yesterday'
 const FLOOD_DATE_AND_TIME = 'flooding/date-and-time'
 const FLOOD_IMPACT = 'flooding/flood-impact'
+const FLOOD_LOCATION_MAP = 'flooding/location-map'
+const FLOOD_LOCATION_DESCRIPTION = 'flooding/location-description'
+const FLOOD_FIND_ADDRESS = 'flooding/find-address'
 
 // Testing helper pages
 const TEST_MEDIA_UPLOAD_SUBMIT = 'test-media-upload-submit'
@@ -309,7 +312,10 @@ const views = {
   FLOOD_WHEN,
   FLOOD_YESTERDAY,
   FLOOD_DATE_AND_TIME,
-  FLOOD_IMPACT
+  FLOOD_IMPACT,
+  FLOOD_LOCATION_MAP,
+  FLOOD_LOCATION_DESCRIPTION,
+  FLOOD_FIND_ADDRESS
 }
 
 const routes = {

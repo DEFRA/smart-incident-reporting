@@ -65,10 +65,13 @@ export default [
     method: 'GET',
     path: constants.routes.FLOOD_WHEN,
     handler: handlers.get
+<<<<<<< HEAD
   },
   {
     method: 'POST',
     path: constants.routes.FLOOD_WHEN,
     handler: handlers.post
+=======
+>>>>>>> flood
   }
 ]
