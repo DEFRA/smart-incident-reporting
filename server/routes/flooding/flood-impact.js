@@ -27,9 +27,9 @@ const getContext = request => {
 }
 
 const validatePayload = answerIds => {
-  const validIds = answerOptions.map(answer => String(answer.answerId))
+  const validIds = new Set(answerOptions.map(answer => String(answer.answerId)))
   const errorSummary = getErrorSummary()
-  if (answerIds.length === 0 || answerIds.some(id => !validIds.includes(id))) {
+  if (answerIds.length === 0 || answerIds.some(id => !validIds.has(id))) {
     errorSummary.errorList.push({
       text: 'Select at least one option',
       href: '#answerId'
