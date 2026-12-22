@@ -156,6 +156,8 @@ const SMELL_HEALTH = 'smell/health'
 const FLOOD_START = 'flooding-start'
 const FLOOD = 'flooding'
 const FLOOD_RISK = 'flooding/flood-risk'
+const FLOOD_IMPACT = 'flooding/flood-impact'
+const FLOOD_REPORT = 'flooding/flood-report'
 const FLOOD_SOURCE = 'flooding/flood-source'
 const FLOOD_CONTACT_CANAL_AND_RIVER_TRUST = 'flooding/contact-canal-and-river-trust'
 const FLOOD_CONTACT_LOCAL_COUNCIL = 'flooding/contact-local-council'
@@ -300,6 +302,8 @@ const views = {
   DUST_HEALTH,
   FLOOD,
   FLOOD_RISK,
+  FLOOD_IMPACT,
+  FLOOD_REPORT,
   FLOOD_SOURCE,
   FLOOD_CONTACT_CANAL_AND_RIVER_TRUST,
   FLOOD_CONTACT_LOCAL_COUNCIL,
