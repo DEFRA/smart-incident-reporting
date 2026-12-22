@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { submitGetRequest, submitPostRequest } from '../../../__test-helpers__/server.js'
 import constants from '../../../utils/constants.js'
 
@@ -24,18 +23,5 @@ describe('when', () => {
   })
   it('when shows error without an answer', async () => {
     await submitPostRequest({ url: constants.routes.FLOOD_WHEN, payload: {} }, constants.statusCodes.OK)
-=======
-import { submitGetRequest } from '../../../__test-helpers__/server.js'
-import constants from '../../../utils/constants.js'
-
-const url = constants.routes.FLOOD_WHEN
-const header = 'WHEN'
-
-describe(url, () => {
-  describe('GET', () => {
-    it(`Should return success response and correct view for ${url}`, async () => {
-      await submitGetRequest({ url }, header)
-    })
->>>>>>> flood
   })
 })
