@@ -1787,6 +1787,17 @@ const questionSets = {
             text: 'I don’t know'
           }
         }
+      },
+      FLOOD_REPORT: {
+        questionId: 1350,
+        key: constants.redisKeys.FLOOD_REPORT,
+        text: 'Incident type description',
+        answers: {
+          details: {
+            answerId: 1351,
+            text: 'Incident type description'
+          }
+        }
       }
     }
   }
