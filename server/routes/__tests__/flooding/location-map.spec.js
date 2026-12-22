@@ -27,6 +27,7 @@ describe(url, () => {
         }
       }
       const response = await submitPostRequest(options)
+      expect(response.headers.location).toBe(constants.routes.FLOOD_WHEN)
       expect(response.request.yar.get(constants.redisKeys.FLOOD_LOCATION_MAP)).toEqual([{
         ...baseAnswer,
         answerId: question.answers.nationalGridReference.answerId,
