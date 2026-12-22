@@ -50,6 +50,20 @@ describe(url, () => {
   })
 
   describe('POST', () => {
+    it.each([undefined, 999])('redirects to flood risk when the prerequisite answer is invalid (%s)', async answerId => {
+      const invalidSession = {
+        [floodRiskQuestion.key]: answerId === undefined ? [] : [{ answerId }],
+        [question.key]: []
+      }
+      const response = await submitPostRequest({
+        url,
+        payload: { answerId: String(question.answers.yourHome.answerId) }
+      }, constants.statusCodes.REDIRECT, invalidSession)
+
+      expect(response.headers.location).toBe(constants.routes.FLOOD_RISK)
+      expect(response.request.yar.get(question.key)).toEqual([])
+    })
+
     it('saves multiple selected answers and continues to the flood report page', async () => {
       const selected = [question.answers.yourHome.answerId, question.answers.farmlandOrCountryside.answerId]
       const response = await submitPostRequest({
