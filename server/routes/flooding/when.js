@@ -30,12 +30,9 @@ const handlers = {
       return h.redirect(constants.routes.FLOOD_IMPACT)
     } else if (answerId === optionYesterday) {
       return h.redirect(constants.routes.FLOOD_YESTERDAY)
-    } else if (answerId === optionAnotherDay) {
-      return h.redirect(constants.routes.FLOOD_DATE_AND_TIME)
     } else {
-      // do nothing
+      return h.redirect(constants.routes.FLOOD_DATE_AND_TIME)
     }
-    return h.redirect(constants.routes.FLOOD_DATE_AND_TIME)
   }
 }
 
