@@ -1,0 +1,65 @@
+{% extends 'form-layout.html' %}
+
+{% set pageTitle = 'Date and time' %}
+
+{% block formContent %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+    <p class="govuk-body">You can only report a flood that happened in the last 7 days.</p>
+
+    {{ govukDateInput({
+      id: "date",
+      namePrefix: "date",
+      errorMessage: getDateErrors(errorSummary, validateAndError)[0],
+      fieldset: {
+        legend: {
+          text: "Date",
+          classes: "govuk-fieldset__legend--m"
+        }
+      },
+      hint: {
+        text: "For example, 27 3 2024"
+      },
+      items: [
+        {
+          classes: fieldErrorClasses(validateAndError.day, 'govuk-input--width-2'),
+          name: "day",
+          value: day
+        },
+        {
+          classes: fieldErrorClasses(validateAndError.month, 'govuk-input--width-2'),
+          name: "month",
+          value: month
+        },
+        {
+          classes: fieldErrorClasses(validateAndError.year, 'govuk-input--width-4'),
+          name: "year",
+          value: year
+        }
+      ]
+    }) }}
+
+    {{ govukInput({
+      errorMessage: findErrorMessageById(errorSummary, "time"),
+      label: {
+        text: "Time",
+        classes: "govuk-label--m"
+      },
+      hint: {
+        text: "For example, 11:35am or 2:35pm. If you do not know the exact time, enter a rough or estimated time."
+      },
+      classes: "govuk-input--width-5",
+      id: "time",
+      name: "time",
+      value: time
+    }) }}
+
+    {{ govukButton({
+      text: "Continue"
+    }) }}
+  </div>
+</div>
+
+{% endblock %}

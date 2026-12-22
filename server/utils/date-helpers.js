@@ -62,7 +62,7 @@ const getDateErrors = (errorSummary, validateAndError) => {
   return dateErrors.length > 0 ? dateErrors : undefined
 }
 
-const validatePayload = (payload, validateAndError) => {
+const validatePayload = (payload, validateAndError, maxDaysAgo) => {
   const emptyErrorSummary = getErrorSummary()
   const validateErrorSummary = getErrorSummary()
 
@@ -98,7 +98,7 @@ const validatePayload = (payload, validateAndError) => {
     }
   }
 
-  return checkValidDate(date, validateAndError)
+  return checkValidDate(date, validateAndError, maxDaysAgo)
 }
 
 const processPayloadValidation = (payload, validateAndError, validateErrorSummary, issues) => {
@@ -120,13 +120,16 @@ const processPayloadValidation = (payload, validateAndError, validateErrorSummar
   }
 }
 
-const checkValidDate = (date, validateAndError) => {
-  if (date.isBefore(moment().subtract(1, 'years'))) {
-    return returnError(getErrorSummary(), validateAndError, 'Date must be in the past year', '#date-day', true)
+const checkValidDate = (date, validateAndError, maxDaysAgo) => {
+  // Without maxDaysAgo the date can be up to a year old
+  const earliest = maxDaysAgo ? moment().subtract(maxDaysAgo, 'days').startOf('day') : moment().subtract(1, 'years')
+  const period = maxDaysAgo ? `in the last ${maxDaysAgo} days` : 'in the past year'
+  if (date.isBefore(earliest)) {
+    return returnError(getErrorSummary(), validateAndError, maxDaysAgo ? `Date must be within the last ${maxDaysAgo} days` : 'Date must be in the past year', '#date-day', true)
   }
 
   if (date.isAfter(moment(), 'days')) {
-    return returnError(getErrorSummary(), validateAndError, 'Date must be today or in the past year', '#date-day', true)
+    return returnError(getErrorSummary(), validateAndError, `Date must be today or ${period}`, '#date-day', true)
   }
 
   return {
