@@ -47,7 +47,7 @@
     "@hapi/yar": "11.0.3",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "axios": "1.21.0",
+    "axios": "1.22.0",
     "blipp": "4.0.2",
     "govuk-frontend": "5.14.0",
     "hapi-pino": "12.1.0",
