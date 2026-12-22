@@ -9,8 +9,8 @@ const answerOptions = Object.values(question.answers)
 const getPageTitle = request => {
   const selectedRisk = request.yar.get(floodRiskQuestion.key)?.[0]?.answerId
   return selectedRisk === floodRiskQuestion.answers.recent.answerId
-    ? 'What flooded'
-    : 'What is at risk from flooding'
+    ? 'What flooded?'
+    : 'What is at risk from flooding?'
 }
 
 const getContext = request => {
