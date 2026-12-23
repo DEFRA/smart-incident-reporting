@@ -18,6 +18,12 @@
         <li><a href="https://www.gov.uk/call-charges" class="govuk-link">Find out about call charges</a></li>
       </ul>
     </div>
+
+    {{ govukWarningText({
+      text: "Call 999 if you or someone else is in immediate danger.",
+      iconFallbackText: "Warning"
+    }) }}
+
   </div>
 </div>
 
