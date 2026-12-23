@@ -42,7 +42,7 @@ const handlers = {
       reporterEmail: email
     })
 
-    return h.redirect('/next-page') // TODO Replace '/next-page' with the actual next page URL in your flow
+    return h.redirect(constants.routes.REPORT_SENT)
   }
 }
 
