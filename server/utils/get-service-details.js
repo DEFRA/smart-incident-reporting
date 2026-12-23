@@ -11,7 +11,8 @@ const routeServiceMap = [
   { route: constants.routes.LITTER, name: constants.serviceNames.LITTER, url: constants.urls.GOV_UK_LITTER },
   { route: constants.routes.PESTS, name: constants.serviceNames.PESTS, url: constants.urls.GOV_UK_PESTS },
   { route: constants.routes.DUST, name: constants.serviceNames.DUST, url: constants.urls.GOV_UK_DUST },
-  { route: constants.routes.MUD, name: constants.serviceNames.MUD, url: constants.urls.GOV_UK_MUD }
+  { route: constants.routes.MUD, name: constants.serviceNames.MUD, url: constants.urls.GOV_UK_MUD },
+  { route: constants.routes.FLOOD, name: constants.serviceNames.FLOOD, url: constants.urls.GOV_UK_FLOOD }
 ]
 
 const getServiceDetails = (filename = '') => {
