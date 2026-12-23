@@ -174,6 +174,8 @@ const FLOOD_WHEN = 'flooding/when'
 const FLOOD_YESTERDAY = 'flooding/yesterday'
 const FLOOD_DATE_AND_TIME = 'flooding/date-and-time'
 const FLOOD_IMPACT = 'flooding/flood-impact'
+const FLOOD_CONTACT_DETAILS = 'flooding/contact-details'
+const FLOOD_IMAGES_OR_VIDEO = 'flooding/images-or-video'
 
 // Testing helper pages
 const TEST_MEDIA_UPLOAD_SUBMIT = 'test-media-upload-submit'
@@ -325,7 +327,8 @@ const views = {
   FLOOD_WHEN,
   FLOOD_YESTERDAY,
   FLOOD_DATE_AND_TIME,
-  FLOOD_IMPACT
+  FLOOD_IMPACT,
+  FLOOD_CONTACT_DETAILS
 }
 
 const routes = {
@@ -339,6 +342,7 @@ for (const [key, value] of Object.entries(views)) {
 const redisKeys = {
   ...views,
   ...rarsConstants.redisKeys,
+  FLOOD_IMAGES_OR_VIDEO,
   SUBMISSION_TIMESTAMP,
   REFERER,
   COUNTER,
