@@ -1,5 +1,5 @@
 import plugin from '../error-pages.js'
-import { getServer } from '../../../.jest/setup.js'
+import { getServer } from '../../__test-helpers__/server-fixture.js'
 
 describe('error-pages', () => {
   it('is a plugin', () => {

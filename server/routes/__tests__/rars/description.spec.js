@@ -1,6 +1,6 @@
 import { submitGetRequest, submitPostRequest } from '../../../__test-helpers__/server.js'
 import constants from '../../../utils/constants.js'
-import { getServer } from '../../../../.jest/setup.js'
+import { getServer } from '../../../__test-helpers__/server-fixture.js'
 import { parse } from 'node-html-parser'
 
 const baseAnswer = {

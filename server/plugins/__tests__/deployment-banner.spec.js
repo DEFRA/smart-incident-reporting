@@ -20,7 +20,7 @@ describe('Deployment Environment Banner', () => {
       const { createServer, init } = await import('../../index.js')
 
       server.current = await createServer({ ...serverOptions, port: 0 })
-      await init(server.current)
+      await init(server.current, { listen: false })
 
       const response = await server.current.inject({ method: 'GET', url })
       expect(response.payload).not.toContain('non-live-service-banner')
@@ -38,7 +38,7 @@ describe('Deployment Environment Banner', () => {
       const { createServer, init } = await import('../../index.js')
 
       server.current = await createServer({ ...serverOptions, port: 0 })
-      await init(server.current)
+      await init(server.current, { listen: false })
 
       const response = await server.current.inject({ method: 'GET', url })
       expect(response.payload).toContain('non-live-service-banner')
@@ -54,7 +54,7 @@ describe('Deployment Environment Banner', () => {
       const { createServer, init } = await import('../../index.js')
 
       server.current = await createServer({ ...serverOptions, port: 0 })
-      await init(server.current)
+      await init(server.current, { listen: false })
 
       const response = await server.current.inject({ method: 'GET', url })
       expect(response.payload).toContain(message)
@@ -70,7 +70,7 @@ describe('Deployment Environment Banner', () => {
       const { createServer, init } = await import('../../index.js')
 
       server.current = await createServer({ ...serverOptions, port: 0 })
-      await init(server.current)
+      await init(server.current, { listen: false })
 
       const response = await server.current.inject({ method: 'GET', url })
       expect(response.payload).not.toContain('non-live-service-banner')

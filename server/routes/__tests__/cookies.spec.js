@@ -1,7 +1,7 @@
 import { submitGetRequest, submitPostRequest } from '../../__test-helpers__/server.js'
 import constants from '../../utils/constants.js'
 import { parse } from 'node-html-parser'
-import { getServer } from '../../../.jest/setup.js'
+import { getServer } from '../../__test-helpers__/server-fixture.js'
 
 const url = constants.routes.COOKIES
 const encodeCookie = value => Buffer.from(encodeURIComponent(value)).toString('base64')
