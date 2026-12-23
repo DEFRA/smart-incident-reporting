@@ -1,4 +1,4 @@
-import { getServer } from '../../.jest/setup.js'
+import { getServer } from './server-fixture.js'
 import onPreAuth from './on-pre-auth.js'
 import { parse } from 'node-html-parser'
 import constants from '../utils/constants.js'

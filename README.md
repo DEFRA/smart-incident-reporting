@@ -150,14 +150,17 @@ The predefined tasks are:
 - `npm run build` (Runs all build sub-tasks)
 - `npm run build:css` (Builds the client-side sass)
 - `npm run lint` (Runs the lint task using standard.js)
-- `npm run unit-test` (Runs the `lab` tests in the `/tests` folder)
+- `npm run unit-test` (Runs the Jest tests with coverage)
 - `npm test` (Runs the `lint` task then the `unit-tests`)
 
 ## Testing
 
 [Jest](https://jestjs.io/) is used for unit testing.
 
-See the `/tests` folder for more information.
+Tests that use `server/__test-helpers__/server.js` or
+`server/__test-helpers__/server-fixture.js` get a fresh in-memory server for each
+test. Other tests do not start a server. The test server is initialized without
+opening a listening port and can be used with `server.inject()`.
 
 ## Linting
 

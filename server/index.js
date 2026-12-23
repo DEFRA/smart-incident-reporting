@@ -35,14 +35,18 @@ const createServer = async options => {
   return new Hapi.Server(options)
 }
 
-const init = async server => {
+const init = async (server, { listen = true } = {}) => {
   await _registerPlugins(server)
   server.app.mediaUploadCache = server.cache({
     cache: 'redis_cache',
     segment: 'media-upload',
     expiresIn: expire
   })
-  await server.start()
+  if (listen) {
+    await server.start()
+  } else {
+    await server.initialize()
+  }
 }
 
 const _registerPlugins = async server => {
