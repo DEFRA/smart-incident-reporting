@@ -11,7 +11,7 @@ beforeEach(async () => {
 afterEach(async () => {
   if (server) {
     await server.stop()
-    server = undefined
+    server = null
   }
 })
 
