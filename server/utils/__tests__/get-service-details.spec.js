@@ -110,4 +110,13 @@ describe('get-service-details', () => {
       pageTitleServiceName: generatePageTitle(constants.serviceNames.PESTS)
     })
   })
+
+  it('returns flooding service details for a flooding journey template', () => {
+    const details = getServiceDetails(`root/${constants.routes.FLOOD}/template`)
+    expect(details).toEqual({
+      serviceName: constants.serviceNames.FLOOD,
+      serviceUrl: constants.urls.GOV_UK_FLOOD,
+      pageTitleServiceName: generatePageTitle(constants.serviceNames.FLOOD)
+    })
+  })
 })

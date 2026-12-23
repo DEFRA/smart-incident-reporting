@@ -11,7 +11,8 @@ const urls = {
   GOV_UK_LITTER: 'https://www.gov.uk/report-litter-at-regulated-site',
   GOV_UK_PESTS: 'https://www.gov.uk/report-vermin',
   GOV_UK_DUST: 'https://www.gov.uk/report-dust',
-  GOV_UK_MUD: 'https://www.gov.uk/report-mud'
+  GOV_UK_MUD: 'https://www.gov.uk/report-mud',
+  GOV_UK_FLOOD: 'https://www.gov.uk/report-flood'
 }
 
 const serviceNames = {
