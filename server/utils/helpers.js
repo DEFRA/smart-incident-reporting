@@ -61,6 +61,7 @@ const getServiceDetails = (problem) => {
     smell: constants.serviceNames.SMELL,
     noise: constants.serviceNames.NOISE,
     dust: constants.serviceNames.DUST,
+    flooding: constants.serviceNames.FLOOD,
     litter: constants.serviceNames.LITTER,
     mud: constants.serviceNames.MUD,
     'vermin/pests': constants.serviceNames.PESTS
@@ -72,6 +73,7 @@ const getServiceDetails = (problem) => {
     dust: constants.urls.GOV_UK_DUST,
     litter: constants.urls.GOV_UK_LITTER,
     mud: constants.urls.GOV_UK_MUD,
+    flooding: constants.urls.GOV_UK_FLOOD,
     'vermin/pests': constants.urls.GOV_UK_PESTS
   }
 

@@ -61,7 +61,7 @@ describe(url, () => {
         }
       }
       const response = await submitPostRequest(options, constants.statusCodes.REDIRECT, sessionData)
-      expect(response.headers.location).toEqual('/next-page')
+      expect(response.headers.location).toEqual(constants.routes.REPORT_SENT)
       expect(response.request.yar.get(constants.redisKeys.FLOOD_CONTACT_DETAILS)).toEqual({
         reporterName: 'John Smith',
         reporterPhone: '#+441234567890',
@@ -79,7 +79,7 @@ describe(url, () => {
         }
       }
       const response = await submitPostRequest(options, constants.statusCodes.REDIRECT)
-      expect(response.headers.location).toEqual('/next-page')
+      expect(response.headers.location).toEqual(constants.routes.REPORT_SENT)
       expect(response.request.yar.get(constants.redisKeys.FLOOD_CONTACT_DETAILS)).toEqual({
         reporterName: '',
         reporterPhone: '',
@@ -102,7 +102,7 @@ describe(url, () => {
         ]
       }
       const response = await submitPostRequest(options, constants.statusCodes.REDIRECT, sessionDataWithVideo)
-      expect(response.headers.location).toEqual('/next-page')
+      expect(response.headers.location).toEqual(constants.routes.REPORT_SENT)
     })
 
     it('Happy: Should not require email when no photos are selected in images-or-video', async () => {
@@ -120,7 +120,7 @@ describe(url, () => {
         ]
       }
       const response = await submitPostRequest(options, constants.statusCodes.REDIRECT, sessionDataWithImages)
-      expect(response.headers.location).toEqual('/next-page')
+      expect(response.headers.location).toEqual(constants.routes.REPORT_SENT)
     })
 
     it('Sad: Should error if invalid phone number', async () => {
